@@ -260,7 +260,7 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	public List<User> getList(String userName) {
-		return qmBase.selectList(NAMESCAPSE + "get", userName);
+		return qmBase.selectList(NAMESCAPSE + "getUser", userName);
 	}
 }
 ```
