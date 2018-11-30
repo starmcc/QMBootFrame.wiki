@@ -113,9 +113,9 @@ spring:
   #※※※Redis缓存服务器※※※
   redis: 
     database: 0 #Redis数据库索引（默认为0）
-    host: '211.149.208.43' #Redis服务器地址
+    host: 'localhost' #Redis服务器地址
     port: 6789 #Redis服务器连接端口 
-    password: 'kkk888' #Redis服务器连接密码（默认为空）
+    password: '123' #Redis服务器连接密码（默认为空）
     pool: 
       max-active: 200 #连接池最大连接数（使用负值表示没有限制）
       max-wait: -1 #连接池最大阻塞等待时间（使用负值表示没有限制）
@@ -336,9 +336,19 @@ public class User {
 
 
 
-# 安全管理器QmSecurity
+## Druid阿里连接池
 
-## 如何使用？
+> 框架中集成Druid连接池，该连接池是目前最好的连接池。
+
+### 访问数据分析后台
+
+> 访问`localhost/druid`即可访问。
+>
+> 账号密码等相关参数则在全局`application.yml`中可以设置。
+
+# 安全管理器
+
+## QmSecurity如何使用？
 
 ### Step.1
 
@@ -417,7 +427,7 @@ private QmSecurityManager qmSecurityManager;
 
 
 
-## QmSecurityManager API
+## QmSecurityManager 接口说明
 
 ### 登录
 
@@ -431,6 +441,10 @@ time：Token的有效时长，根据timeType进行填写。
 返回值：QmSecInfo
 说明：登录时调用该方法进行Token的创建。
 ```
+
+> 建议对Token进行缓存（Session或Redis等..）
+>
+> 可在QmSecurityService中的verifyInfo方法验证缓存信息
 
 ### 获取用户信息
 
@@ -505,6 +519,8 @@ int id：角色id
 返回值：boolean
 说明：删除一个角色的信息，根据对象中的id进行匹配。
 ```
+
+
 
 ```
 接口：delQmSecRoles
@@ -586,9 +602,590 @@ public String delActivity(){
 }
 ```
 
-> 上述表示，该接口在进入时，请求的token信息中包含的角色是否含有该delActivity权限，如果有则放行，如果没有则直接拦截，不进入方法体。
+> 上述表示：
+>
+> 进入时，请求的token信息中包含的角色是否含有该“delActivity”权限，
+>
+> 如果有则放行，如果没有则直接拦截，不进入方法体。
 >
 > 当然，如果token校验失败，标注上该注解就肯定会被拦截。
 
 
 
+## 追加验证
+
+### QmSecurityService
+
+#### 校验Token追加实现
+
+> 实现`QmSecurityService`的`verifyInfo`方法。
+
+该方法在验证`token`时，最后会调用一次，提供开发时的额外验证。
+
+它有一个回调参数`QmSecInfo`。该对象包含`token`中的详细信息。
+
+一般情况下，框架中的验证功能只是验证`token`是否正确和过期，你还可以加上缓存进行校验。
+
+如果条件正确返回`true`，则内部自动通过验证过程，而如果返回`false`，则直接拦截。
+
+#### 权限获取的实现
+
+> 实现`QmSecurityService`的`getQmSecRoles`方法
+
+该方法在项目第一次启动时会进行内部调用，缓存于`web`中的`application`当中。
+
+当接口访问时监测到有`@QmSecurityApi`注解时，会进行鉴权操作，而鉴定权限的过程是需要调用缓存中的权限数据的。
+
+所以如果需要使用`QmSecurityManager`则必须实现该方法。
+
+如果不需要权限验证等操作，直接返回一个长度为`0`的`List`即可。
+
+- QmSecRole
+
+  该对象是权限的封装对象(对应解释如下)
+
+  ```Java
+  /**
+   * 角色id
+   */
+  int id;
+  /**
+   * 角色名
+   */
+  String roleName;
+  /**
+   * 角色权限列表
+   */
+  List<String> rolePowers;
+  ```
+
+
+### 示例类
+
+```Java
+/**
+ * Copyright © 2018浅梦工作室. All rights reserved.
+ * @author: 浅梦
+ * @date: 2018年11月26日 上午1:31:48
+ * @Description: 实现权限框架的QmSecurityService
+ * 使用权限框架必须实现该类，否则启动报错。
+ * 该类提供的两个接口在系统启动时调用。实现缓存鉴权的过程。
+ */
+@Service
+public class SecurityOnline implements QmSecurityService{
+
+	@Override
+	public boolean verifyInfo(QmSecInfo qmSecInfo) {
+		//该方法在Security中校验Token时会调用一次,返回true则表示通过这个方法
+		return true;
+	}
+
+	
+	//// 系统启动缓存时调用该方法
+	@Override
+	public List<QmSecRole> getQmSecRoles() {
+		//创建一个角色集合
+		List<QmSecRole> roles = new ArrayList<>();
+		//模拟数据库中有一个叫做admin的角色，该角色有一个demoPower的权限。
+		QmSecRole qmSecRole = new QmSecRole();
+		qmSecRole.setId(1);
+		qmSecRole.setRoleName("admin");
+		List<String> powers = new ArrayList<>();
+		powers.add("demoPower");
+		qmSecRole.setRolePowers(powers);
+		//添加到角色集合
+		roles.add(qmSecRole);
+		return roles;
+	}
+}
+```
+
+
+
+## 接口控制层-封装
+
+> 全面贯彻使用Restful风格
+
+### 请求注解@QmBody
+
+> 该注解为前端传递`body`的`json`数据时进行截获，并对类型进行自动转换。
+>
+> 注解和`RequestBody`的特性相似，而@QmBody则是默认参数是必须传递的。
+
+现在我们的`Controller`是这样的。
+
+```java
+@PostMapping("/demo2")
+public String demo2 (@QmBody String testParams) {
+    return super.sendJSON(QmCode._1,testParams);
+}
+```
+
+前端传递参数示例
+
+```json
+{
+    "value":{
+        "testParms":"内容"
+    }
+}
+```
+
+> 注解属性
+
+```Java
+/**
+* 是否必须传递的参数
+*/
+boolean required() default true;
+
+/**
+* 当value的值或者参数名不匹配时，是否允许解析最外层属性到该对象
+*/
+boolean parseAllFields() default true;
+
+/**
+* 参数json中的别名key
+*/
+String value() default "";
+```
+
+
+
+### 继承QmController
+
+> 一般我们返回给前端数据时，需要固定的`json`格式。而这些`QmController`已经帮助实现了。
+
+> 该类提供了以下共同使用的属性和方法
+
+- request
+- response
+- session
+- qmConstant
+  - 该对象为系统预设配置信息
+- sendJSON(.....);
+  - 该方法提供了三个重载方法，方便调用。
+
+> 封装QmController类
+
+```java
+/**
+ * Copyright © 2018浅梦工作室. All rights reserved.
+ * @author: 浅梦
+ * @date: 2018年11月24日 上午1:42:26
+ * @Description: 父类Controller,编写Controller请继承该类。
+ */
+public @Component class QmController {
+	
+	private static final Logger LOG = LoggerFactory.getLogger(QmController.class);
+	
+	@Autowired
+	protected HttpServletRequest request;
+	@Autowired
+	protected HttpServletResponse response;
+	@Autowired
+	protected HttpSession session;
+	@Autowired
+	protected QmConstant qmConstant;
+	
+	/**
+	 * 接口回调方法
+	 * @param code QmCode
+	 * @return
+	 */
+	public String sendJSON(QmCode code) {
+		QmResponse qmResponse = new QmResponse();
+		qmResponse.setCode(code.getCode());
+		qmResponse.setMsg(QmCode.getMsg(code));
+		qmResponse.setData(null);
+		qmResponse.setResponseTime(new Date());
+		//SerializerFeature.WriteMapNullValue设置后,返回Bean时字段为空时默认返回null
+		String value = JSON.toJSONString(qmResponse,SerializerFeature.WriteMapNullValue);
+		try {
+			if(qmConstant.getDes3Constant().isStart()) {
+				value = Des3Util.encode(value);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			LOG.debug("加密失败");
+		}
+		Map<String,Object> responseMap = new HashMap<String,Object>();
+		responseMap.put(qmConstant.getSendConstant().getResponseDataKey(), value);
+		return JSON.toJSONString(responseMap);
+	}
+
+	/**
+	 * 接口回调方法
+	 * @param code QmCode
+	 * @param data 传递数据
+	 * @return
+	 */
+	public String sendJSON(QmCode code,Object data) {
+		QmResponse qmResponse = new QmResponse();
+		qmResponse.setCode(code.getCode());
+		qmResponse.setMsg(QmCode.getMsg(code));
+		qmResponse.setData(data);
+		qmResponse.setResponseTime(new Date());
+		//SerializerFeature.WriteMapNullValue设置后,返回Bean时字段为空时默认返回null
+		String value = JSON.toJSONString(qmResponse,SerializerFeature.WriteMapNullValue);
+		try {
+			if(qmConstant.getDes3Constant().isStart()) {
+				value = Des3Util.encode(value);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			LOG.debug("加密失败");
+		}
+		Map<String,Object> responseMap = new HashMap<String,Object>();
+		responseMap.put(qmConstant.getSendConstant().getResponseDataKey(), value);
+		return JSON.toJSONString(responseMap);
+	}
+	
+	/**
+	 * 接口回调方法
+	 * @param code QmCode
+	 * @param msg 自定义消息
+	 * @param data 传递数据
+	 * @return
+	 */
+	public String sendJSON(QmCode code,String msg,Object data) {
+		QmResponse qmResponse = new QmResponse();
+		qmResponse.setCode(code.getCode());
+		qmResponse.setMsg(msg);
+		qmResponse.setData(data);
+		qmResponse.setResponseTime(new Date());
+		//SerializerFeature.WriteMapNullValue设置后,返回Bean时字段为空时默认返回null
+		String value = JSON.toJSONString(qmResponse,SerializerFeature.WriteMapNullValue);
+		try {
+			if(qmConstant.getDes3Constant().isStart()) {
+				value = Des3Util.encode(value);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			LOG.debug("加密失败");
+		}
+		Map<String,Object> responseMap = new HashMap<String,Object>();
+		responseMap.put(qmConstant.getSendConstant().getResponseDataKey(), value);
+		return JSON.toJSONString(responseMap);
+	}
+	
+}
+```
+
+
+
+## 封装日志信息
+
+> 使用logback作为框架的日志工具。
+
+### 日志模板
+
+> 注意：该名字必须为`logback-spring.xml`且放置在`resources`目录下
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<!-- 包名,项目名,版本 -->
+	<groupId>com.qm</groupId>
+	<artifactId>ZYtransCompany</artifactId>
+	<version>0.1.3</version>
+	<packaging>jar</packaging>
+	<!-- 项目名 -->
+	<name>ZYtransCompany</name>
+	<description>Spring-Boot</description>
+	<!-- springBoot父类依赖 -->
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>2.1.0.RELEASE</version>
+		<relativePath />
+	</parent>
+	<!-- 环境配置 -->
+	<properties>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+		<!-- JDK版本 -->
+		<java.version>1.8</java.version>
+	</properties>
+
+	<dependencies>
+		<!-- SpringBoot-Web依赖相关 -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+		<!-- SpringBoot-Web依赖相关 -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-tomcat</artifactId>
+			<scope>provided</scope>
+		</dependency>
+		<!-- SpringBoot-热部署 -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-devtools</artifactId>
+			<optional>true</optional>
+			<scope>true</scope>
+		</dependency>
+        <!-- AOP -->
+		<dependency>
+		    <groupId>org.springframework.boot</groupId>
+		    <artifactId>spring-boot-starter-aop</artifactId>
+		</dependency>
+		<!-- Ehcache缓存 -->
+        <dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-cache</artifactId>
+		</dependency>
+		<dependency>
+            <groupId>net.sf.ehcache</groupId>
+            <artifactId>ehcache</artifactId>
+        </dependency>
+
+		<!-- springboot-redis依赖 -->
+	    <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+		<!-- SpringBoot-MyBatis依赖 -->
+		<dependency>
+			<groupId>org.mybatis.spring.boot</groupId>
+			<artifactId>mybatis-spring-boot-starter</artifactId>
+			<version>1.3.2</version>
+		</dependency>
+		<!-- SpringBoot-PageHelper -->
+		<dependency>
+		    <groupId>com.github.pagehelper</groupId>
+		    <artifactId>pagehelper-spring-boot-starter</artifactId>
+		    <version>1.2.10</version>
+		</dependency>
+		<!-- SpringBoot-MySQL-JDBC/druid连接池 依赖 -->
+		<dependency>
+			<groupId>mysql</groupId>
+			<artifactId>mysql-connector-java</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-jdbc</artifactId>
+		</dependency>
+		<!-- Druid -->
+		<dependency>
+			<groupId>com.alibaba</groupId>
+			<artifactId>druid</artifactId>
+			<version>1.0.26</version>
+		</dependency>
+		<!-- @ConfigurationProperties的支持 -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-configuration-processor</artifactId>
+			<optional>true</optional>
+		</dependency>
+		<!-- JPA注解依赖 -->
+		<dependency>
+			<groupId>org.hibernate.javax.persistence</groupId>
+			<artifactId>hibernate-jpa-2.0-api</artifactId>
+			<version>1.0.1.Final</version>
+		</dependency>
+		<!-- 阿里fastJSON -->
+		<dependency>
+			<groupId>com.alibaba</groupId>
+			<artifactId>fastjson</artifactId>
+			<version>1.2.47</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-lang3</artifactId>
+		</dependency>
+		<!-- HTTPclient依赖 -->
+		<dependency>
+			<groupId>org.apache.httpcomponents</groupId>
+			<artifactId>httpclient</artifactId>
+		</dependency>
+		<!-- JWT TOKEN 验证 -->
+		<dependency>
+            <groupId>com.auth0</groupId>
+            <artifactId>java-jwt</artifactId>
+            <version>3.3.0</version>
+        </dependency>
+        <!-- 谷歌工具支持 -->
+		<dependency>
+		    <groupId>com.google.code.google-collections</groupId>
+		    <artifactId>google-collect</artifactId>
+		    <version>snapshot-20080530</version>
+		</dependency>
+		<!-- https://mvnrepository.com/artifact/commons-io/commons-io -->
+		<dependency>
+		    <groupId>commons-io</groupId>
+		    <artifactId>commons-io</artifactId>
+		    <version>2.6</version>
+		</dependency>
+	</dependencies>
+
+
+
+	<build>
+		<plugins>
+			<!-- 这是spring boot devtool plugin -->
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+				<configuration>
+					<!--fork : 如果没有该项配置，该devTools不会起作用，即应用不会restart -->
+					<fork>true</fork>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>
+```
+
+### 封装基本接口进出信息
+
+> 接口参数打印
+>
+> 接口定位
+>
+> 接口出口参数
+>
+> 接口响应时间
+
+```java
+/**
+ * Copyright © 2018浅梦工作室. All rights reserved.
+ * @author: 浅梦
+ * @date: 2018年11月24日 上午1:34:28
+ * @Description: 接口日志，返回请求时间，参数，返回值等信息。
+ */
+@Aspect // 等同于<aop:aspect ref="loggerWhole">
+public @Component class LoggerWholeAOP {
+
+	private static final Logger LOG = LoggerFactory.getLogger(LoggerWholeAOP.class);
+	
+	/**
+	 * 记录请求时间
+	 */
+	private Long starTime;
+	
+	/**
+	 * 切入点范围 execution(* com.qm..*.controller..*.*(..))
+	 */
+	@Pointcut("execution(* com.qm..*.controller..*.*(..))")
+	public void qmPointcut() {
+	}
+
+	/**
+	 * 环绕增强(最强版)
+	 * @param pjp
+	 * @return
+	 * @throws Throwable
+	 */
+	@Around("qmPointcut()")
+	public Object around(ProceedingJoinPoint pjp) throws Throwable {
+		System.out.println("※※※※※※※※※※※※※※※※※※");
+		return pjp.proceed();
+	}
+	
+	/**
+	 * 前置增强
+	 * @param jp
+	 */
+	@Before("qmPointcut()")
+	public void before(JoinPoint jp) {
+		starTime = System.currentTimeMillis();
+		StringBuffer logStr = new StringBuffer();
+		// getTarget得到被代理的目标对象(要切入的目标对象)
+		logStr.append("\n※※※※※※※※※※※※※※※※※※\n");
+		logStr.append("请求定位:" + jp.getTarget().getClass().getName() + "\n");
+		// getSignature得到被代理的目标对象的方法名(返回被切入的目标方法名)
+		logStr.append("请求方法:【" + jp.getSignature().getName() + "】\n");
+		// Arrays.toString(jp.getArgs())获得目标方法的参数列表
+		logStr.append("参数列表:【" + Arrays.toString(jp.getArgs()) + "】\n");
+		logStr.append("※※※※※※※※※※※※※※※※※※\n");
+		LOG.info(logStr.toString());
+	}
+
+	/**
+	 * 后置增强
+	 * @param jp
+	 * @param result 方法返回的结果
+	 */
+	@AfterReturning(pointcut = "qmPointcut()", returning = "result")
+	public void afterReturning(JoinPoint jp, Object result) {
+		LOG.debug("\n※※※※※※※※※返回结果:【" + result + "】※※※※※※※※※\n");
+		Long endTime = System.currentTimeMillis();
+		Long time = endTime - starTime;
+		LOG.info("\n※※※※※※※※※请求响应耗时：" + time + "/ms※※※※※※※※※");
+	}	
+}
+```
+
+
+
+## 异常捕获
+
+> 自定义异常捕获，封装json原路返回。
+>
+> 该类异常捕获还不完善，如想精准捕获请参照进行异常捕获编写。
+
+```java
+package com.qm.frame.basic.exception;
+/**
+ * Copyright © 2018浅梦工作室. All rights reserved.
+ * @author: 浅梦
+ * @date: 2018年11月24日 上午1:30:20
+ * @Description: 异常处理类、将程序中可能出现的错误进行捕获，然后返回JSON格式的错误信息
+ */
+@ControllerAdvice
+@RestController
+@RequestMapping( value = "/error")
+public class QmExceptionHandler extends QmController{
+ 
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public String httpRequestMethodNotSupportedException(HttpServletResponse response,
+    		Exception e) {
+    	response.setStatus(200);
+    	 return super.sendJSON(QmCode._405);
+    }
+    
+    @ExceptionHandler(IllegalArgumentException.class)
+    public String IllegalArgumentException(HttpServletResponse response,
+    		Exception e) {
+    	response.setStatus(200);
+    	 return super.sendJSON(QmCode._100);
+    }
+    
+    @ExceptionHandler(InstantiationException.class)
+    public String InstantiationException(HttpServletResponse response,
+    		Exception e) {
+    	response.setStatus(200);
+    	 return super.sendJSON(QmCode._100);
+    }
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public String httpMediaTypeNotSupportedException(HttpServletResponse response,
+    		Exception e) {
+        response.setStatus(200);
+        return super.sendJSON(QmCode._415);
+    }
+
+    @ExceptionHandler(NoHandlerFoundException.class)
+    @ResponseStatus(value=HttpStatus.NOT_FOUND)
+    public String notFoundPage404(HttpServletResponse response,
+    		Exception e) {
+        response.setStatus(200);
+        return super.sendJSON(QmCode._404);
+    }
+    
+    @ExceptionHandler(Exception.class)
+    public String defaultException(HttpServletResponse response,Exception e) {
+    	e.printStackTrace();
+        response.setStatus(200);
+        return super.sendJSON(QmCode._500);
+    }
+
+}
+```
