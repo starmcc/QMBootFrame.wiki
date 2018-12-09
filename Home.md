@@ -346,7 +346,7 @@ public class User {
 >
 > 账号密码等相关参数则在全局`application.yml`中可以设置。
 
-# 安全管理器
+# 安全管理器(该说明已不适用V0.2.0以上版本)
 
 ## QmSecurity如何使用？
 
