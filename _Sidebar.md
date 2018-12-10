@@ -1,18 +1,20 @@
-## Getting Started
-* [Getting Started with Kingfisher](https://github.com/starmcc/QMBootFrame/wiki#框架基础配置)
-* [Install Kingfisher](https://github.com/onevcat/Kingfisher/wiki/Installation-Guide)
-* [Cheat Sheet](https://github.com/onevcat/Kingfisher/wiki/Cheat-Sheet)
-* [API Reference](http://onevcat.github.io/Kingfisher/)
+## 初步使用
 
-## Migration Guide
-* [3.0 Migration Guide](https://github.com/onevcat/Kingfisher/wiki/Kingfisher-3.0-Migration-Guide)
-* [2.0 Migration Guide](https://github.com/onevcat/Kingfisher/wiki/Kingfisher-2.0-Migration-Guide)
+* [框架介绍](https://github.com/starmcc/QMBootFrame/wiki)
+* [快速入门](https://github.com/starmcc/QMBootFrame/wiki/Start)
+* [配置文件](https://github.com/starmcc/QMBootFrame/wiki/Config)
 
-## Communication
-* [FAQ](https://github.com/onevcat/Kingfisher/wiki/FAQ)
-* [Ask a question](http://stackoverflow.com/search?q=kingfisher)
-* [Submit an issue](https://github.com/onevcat/Kingfisher/issues/new)
-* [Open a pull request](https://github.com/onevcat/Kingfisher/compare)
+## 底层封装
 
-## Information
-* [Change Log](https://github.com/onevcat/Kingfisher/blob/master/CHANGELOG.md)
+* [数据持久层](https://github.com/starmcc/QMBootFrame/wiki/DataBase)
+* [控制访问层](https://github.com/starmcc/QMBootFrame/wiki/Controller)
+* [异常封装类](https://github.com/starmcc/QMBootFrame/wiki/Exception)
+* [日志封装类](https://github.com/starmcc/QMBootFrame/wiki/Logger)
+
+## 安全框架
+
+* [Qm权限框架](https://github.com/starmcc/QMBootFrame/wiki/QmSecurity)
+
+## 更新日志
+
+* [版本日志](https://github.com/starmcc/QMBootFrame/wiki/Version)
