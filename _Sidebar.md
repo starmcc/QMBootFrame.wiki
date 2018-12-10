@@ -13,7 +13,7 @@
 
 ## 安全框架
 
-* [Qm权限框架](https://github.com/starmcc/QMBootFrame/wiki/QmSecurity)
+* [Qm权限框架(V0.2.0版本以上废弃)](https://github.com/starmcc/QMBootFrame/wiki/QmSecurity)
 
 ## 更新日志
 

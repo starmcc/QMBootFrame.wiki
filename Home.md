@@ -17,7 +17,7 @@
 
 ### 安全框架
 
-* [Qm权限框架](https://github.com/starmcc/QMBootFrame/wiki/QmSecurity)
+* [Qm权限框架(V0.2.0版本以上废弃)](https://github.com/starmcc/QMBootFrame/wiki/QmSecurity)
 
 ### 更新日志
 
@@ -140,10 +140,11 @@
       > 微信工具包
 
 
-### 关于作者
+## 关于作者
 
 - 小生不才,黄阶中级,跪求各路大仙路过指点迷津
 - 浅梦在此感谢各位的Star
 - email:starczt1992@163.com
 - 一个纯粹的Java农民
+- 让代码划出一道绚丽的彩虹
 
