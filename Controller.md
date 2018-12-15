@@ -6,7 +6,7 @@
 
 > 该注解为前端传递`body`的`json`数据时进行截获，并对类型进行自动转换。
 >
-> 注解和`RequestBody`的特性相似，而@QmBody则是默认参数是必须传递的。
+> 注解和`RequestBody`的特性相似，而@`QmBody`则是默认参数是必须传递的。
 
 现在我们的`Controller`是这样的。
 
