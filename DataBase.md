@@ -144,24 +144,27 @@ public class User {
 
 
 
-## JPA注解
+## Qm数据层注解
 
 > 目前支持的注解
 
-### @Table
+### @QmTable
 
 属性：name
 
 说明：该属性标注实体类对应的表名，使用`QmBase`的`auto`方法必须提供该注解。标注在实体类的class上即可。
 
+### @QmId
 
-
-### @Id
-
-属性：无
+属性：name、uuid
 
 说明：使用`QmBase`的`autoUpdate`、`autoDelete`方法必须提供该注解，而这些方法是通过id进行对数据表的操作。标注在实体类中对应的属性上即可，请根据实际数据表中的主键字段进行标注。
 
+### @QmParams
+
+属性：name、except
+
+说明：使用`QmBase`时，如果在实体类中需要排除某些字段识别，则给`except`设置为`true`即可。
 
 
 ## Druid阿里连接池
