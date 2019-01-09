@@ -98,9 +98,9 @@ public class UserServiceImpl implements UserService {
 > 实体类中使用JPA提供的注解`@Table`、`@Id`
 
 ```java
-@Table(name="qm_user")
+@QmTable(name="qm_user")
 public class User {
-	@Id
+	@QmId
 	private Integer id;
 	private String userName;
 	private String password;
