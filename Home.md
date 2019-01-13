@@ -41,19 +41,19 @@
 
   > 数据持久层统一使用`QmBase`进行数据层开发。独立Mapper文件，无需创建Dao文件。
 
-- Druid数据库连接池。（公认`Java`最好的连接池，由阿里巴巴开发）
+- Druid数据库连接池。（公认`Java`最友好的数据库连接池）
 
   > 项目启动时直接访问`http://localhost/druid`即可
 
 - QmSercurity权限管理器
 
   > 实现登录、注销、权限注解拦截、使用`JWT`提供的`Token`技术。
-  >
+  > 并对`token`进行AES循环加密。
   > 详情请见QmSercurity说明文档
 
 - Redis缓存工具类
 
-  > 直接调用`QmRedisUtil`即可实现key、value的存储
+  > 直接调用`QmRedisUtil`即可实现`key`、`value`的存储
   >
   > 依赖Spring管理的静态工具类
 
@@ -71,7 +71,7 @@
 
   > 在`Controller`中继承`QmController`调用规定的方法。
 
-- 重写RequestBody实现对称3DES加密数据技术
+- 重写RequestBody实现AES双向对称加密数据技术
 
   > 在请求时拦截，获取body参数并对其进行解密格式化，把格式化后的body原路放置。
 
@@ -113,11 +113,11 @@
 
     - basic
 
-      > 框架基础设施包
+      > 框架基础设施
 
     - mybatis
 
-      > mybatis封装包
+      > mybatis框架QmBase设施
 
     - qmsecurity
 
@@ -125,14 +125,15 @@
 
     - redis
 
-      > Redis缓存工具包
+      > Redis缓存工具
 
 
 ## 关于作者
 
-- 小生不才,黄阶中级,跪求各路大仙路过指点迷津
+- 小生不才,黄阶后期,跪求各路高手路过指点迷津
 - 浅梦在此感谢各位的Star
-- email:starczt1992@163.com
+- Email:starczt1992@163.com
 - 一个纯粹的Java农民
-- 让代码划出一道绚丽的彩虹
+
+### 指若下键万里行，如入浅梦醉逍遥
 
