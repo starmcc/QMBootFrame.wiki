@@ -8,164 +8,179 @@
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-	<modelVersion>4.0.0</modelVersion>
-	<!-- 包名,项目名,版本 -->
-	<groupId>com.qm</groupId>
-	<artifactId>ZYtransCompany</artifactId>
-	<version>0.1.3</version>
-	<packaging>jar</packaging>
-	<!-- 项目名 -->
-	<name>ZYtransCompany</name>
-	<description>Spring-Boot</description>
-	<!-- springBoot父类依赖 -->
-	<parent>
-		<groupId>org.springframework.boot</groupId>
-		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>2.1.0.RELEASE</version>
-		<relativePath />
-	</parent>
-	<!-- 环境配置 -->
-	<properties>
-		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-		<!-- JDK版本 -->
-		<java.version>1.8</java.version>
-	</properties>
-
-	<dependencies>
-		<!-- SpringBoot-Web依赖相关 -->
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-web</artifactId>
-		</dependency>
-		<!-- SpringBoot-Web依赖相关 -->
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-tomcat</artifactId>
-			<scope>provided</scope>
-		</dependency>
-		<!-- SpringBoot-热部署 -->
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-devtools</artifactId>
-			<optional>true</optional>
-			<scope>true</scope>
-		</dependency>
-        <!-- AOP -->
-		<dependency>
-		    <groupId>org.springframework.boot</groupId>
-		    <artifactId>spring-boot-starter-aop</artifactId>
-		</dependency>
-		<!-- Ehcache缓存 -->
-        <dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-cache</artifactId>
-		</dependency>
-		<dependency>
-            <groupId>net.sf.ehcache</groupId>
-            <artifactId>ehcache</artifactId>
-        </dependency>
-
-		<!-- springboot-redis依赖 -->
-	    <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-data-redis</artifactId>
-        </dependency>
-		<!-- SpringBoot-MyBatis依赖 -->
-		<dependency>
-			<groupId>org.mybatis.spring.boot</groupId>
-			<artifactId>mybatis-spring-boot-starter</artifactId>
-			<version>1.3.2</version>
-		</dependency>
-		<!-- SpringBoot-PageHelper -->
-		<dependency>
-		    <groupId>com.github.pagehelper</groupId>
-		    <artifactId>pagehelper-spring-boot-starter</artifactId>
-		    <version>1.2.10</version>
-		</dependency>
-		<!-- SpringBoot-MySQL-JDBC/druid连接池 依赖 -->
-		<dependency>
-			<groupId>mysql</groupId>
-			<artifactId>mysql-connector-java</artifactId>
-			<scope>runtime</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-jdbc</artifactId>
-		</dependency>
-		<!-- Druid -->
-		<dependency>
-			<groupId>com.alibaba</groupId>
-			<artifactId>druid</artifactId>
-			<version>1.0.26</version>
-		</dependency>
-		<!-- @ConfigurationProperties的支持 -->
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-configuration-processor</artifactId>
-			<optional>true</optional>
-		</dependency>
-		<!-- JPA注解依赖 -->
-		<dependency>
-			<groupId>org.hibernate.javax.persistence</groupId>
-			<artifactId>hibernate-jpa-2.0-api</artifactId>
-			<version>1.0.1.Final</version>
-		</dependency>
-		<!-- 阿里fastJSON -->
-		<dependency>
-			<groupId>com.alibaba</groupId>
-			<artifactId>fastjson</artifactId>
-			<version>1.2.47</version>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.commons</groupId>
-			<artifactId>commons-lang3</artifactId>
-		</dependency>
-		<!-- HTTPclient依赖 -->
-		<dependency>
-			<groupId>org.apache.httpcomponents</groupId>
-			<artifactId>httpclient</artifactId>
-		</dependency>
-		<!-- JWT TOKEN 验证 -->
-		<dependency>
-            <groupId>com.auth0</groupId>
-            <artifactId>java-jwt</artifactId>
-            <version>3.3.0</version>
-        </dependency>
-        <!-- 谷歌工具支持 -->
-		<dependency>
-		    <groupId>com.google.code.google-collections</groupId>
-		    <artifactId>google-collect</artifactId>
-		    <version>snapshot-20080530</version>
-		</dependency>
-		<!-- https://mvnrepository.com/artifact/commons-io/commons-io -->
-		<dependency>
-		    <groupId>commons-io</groupId>
-		    <artifactId>commons-io</artifactId>
-		    <version>2.6</version>
-		</dependency>
-	</dependencies>
-
-
-
-	<build>
-		<plugins>
-			<!-- 这是spring boot devtool plugin -->
-			<plugin>
-				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot-maven-plugin</artifactId>
-				<configuration>
-					<!--fork : 如果没有该项配置，该devTools不会起作用，即应用不会restart -->
-					<fork>true</fork>
-				</configuration>
-			</plugin>
-		</plugins>
-	</build>
-
-</project>
+<!-- 从高到地低 OFF 、 FATAL 、 ERROR 、 WARN 、 INFO 、 DEBUG 、 TRACE 、 ALL -->  
+<!-- 日志输出规则  根据当前ROOT 级别，日志输出时，级别高于root默认的级别时  会输出 -->  
+<!-- 以下  每个配置的 filter 是过滤掉输出文件里面，会出现高级别文件，依然出现低级别的日志信息，通过filter 过滤只记录本级别的日志-->  
+  
+  
+<!-- 属性描述 scan：性设置为true时，配置文件如果发生改变，将会被重新加载，默认值为true scanPeriod:设置监测配置文件是否有修改的时间间隔，如果没有给出时间单位，默认单位是毫秒。当scan为true时，此属性生效。默认的时间间隔为1分钟。   
+    debug:当此属性设置为true时，将打印出logback内部日志信息，实时查看logback运行状态。默认值为false。 -->  
+<configuration scan="true" scanPeriod="60 seconds" debug="false">
+    <!-- 定义日志文件 输入位置 -->  
+    <property name="log_dir" value="/logs/" />  
+    <!-- 日志最大的历史 30天 -->  
+    <property name="maxHistory" value="30"/>  
+  	<!-- 无颜色格式 -->
+  	<!--<property name="CONSOLE_LOG_PATTERN" value="QM控制台 >> %-5level| %d{yyyy-MM-dd HH:mm:ss} | %thread | %logger | %msg%n"/>-->
+    <!-- 有颜色格式 -->
+    <property name="CONSOLE_LOG_PATTERN"
+              value="QM控制台 >> %highlight(%-5level)| %date{yyyy-MM-dd HH:mm:ss} | %boldYellow(%thread) | %boldGreen(%logger) | %msg%n"/>
+    <!-- 注意：生产环境务必使用没有颜色的日志,不然会增加服务器的压力,造成未知的后果自己负责 -->
+    <!-- ConsoleAppender 控制台输出日志 -->
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">  
+        <!-- 对日志进行格式化 -->  
+        <encoder>  
+            <pattern>${CONSOLE_LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>  
+    </appender>
+    <!-- ERROR级别日志 -->  
+    <!-- 滚动记录文件，先将日志记录到指定文件，当符合某个条件时，将日志记录到其他文件 RollingFileAppender-->  
+    <appender name="ERROR" class="ch.qos.logback.core.rolling.RollingFileAppender">  
+        <!-- 过滤器，只记录WARN级别的日志 -->  
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">  
+            <level>ERROR</level>  
+            <onMatch>ACCEPT</onMatch>  
+            <onMismatch>DENY</onMismatch>  
+        </filter>  
+        <!-- 最常用的滚动策略，它根据时间来制定滚动策略.既负责滚动也负责出发滚动 -->  
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">  
+            <!--日志输出位置  可相对、和绝对路径 -->  
+            <fileNamePattern>${log_dir}/%d{yyyy-MM-dd}/error-log.log</fileNamePattern>  
+            <!-- 可选节点，控制保留的归档文件的最大数量，超出数量就删除旧文件假设设置每个月滚动，且<maxHistory>是6，  
+            则只保存最近6个月的文件，删除之前的旧文件。注意，删除旧文件是，那些为了归档而创建的目录也会被删除-->  
+            <maxHistory>${maxHistory}</maxHistory>  
+        </rollingPolicy>  
+          
+        <!-- 按照固定窗口模式生成日志文件，当文件大于20MB时，生成新的日志文件。窗口大小是1到3，当保存了3个归档文件后，将覆盖最早的日志。   
+        <rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">     
+          <fileNamePattern>${log_dir}/%d{yyyy-MM-dd}/.log.zip</fileNamePattern>     
+          <minIndex>1</minIndex>     
+          <maxIndex>3</maxIndex>     
+        </rollingPolicy>   -->  
+        <!-- 查看当前活动文件的大小，如果超过指定大小会告知RollingFileAppender 触发当前活动文件滚动   
+        <triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">     
+            <maxFileSize>5MB</maxFileSize>     
+        </triggeringPolicy>   -->  
+          
+        <encoder>  
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger - %msg%n</pattern>  
+        </encoder>  
+    </appender>  
+      
+      
+      
+    <!-- WARN级别日志 appender -->  
+    <appender name="WARN" class="ch.qos.logback.core.rolling.RollingFileAppender">  
+        <!-- 过滤器，只记录WARN级别的日志 -->  
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">  
+            <level>WARN</level>  
+            <onMatch>ACCEPT</onMatch>  
+            <onMismatch>DENY</onMismatch>  
+        </filter>  
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">  
+            <!-- 按天回滚 daily -->  
+            <fileNamePattern>${log_dir}/%d{yyyy-MM-dd}/warn-log.log  
+            </fileNamePattern>  
+            <!-- 日志最大的历史 60天 -->  
+            <maxHistory>${maxHistory}</maxHistory>  
+        </rollingPolicy>  
+        <encoder>  
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger - %msg%n</pattern>  
+        </encoder>  
+    </appender>  
+      
+      
+      
+      
+    <!-- INFO级别日志 appender -->  
+    <appender name="INFO" class="ch.qos.logback.core.rolling.RollingFileAppender">  
+        <!-- 过滤器，只记录INFO级别的日志 -->  
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">  
+            <level>INFO</level>  
+            <onMatch>ACCEPT</onMatch>  
+            <onMismatch>DENY</onMismatch>  
+        </filter>  
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">  
+            <!-- 按天回滚 daily -->  
+            <fileNamePattern>${log_dir}/%d{yyyy-MM-dd}/info-log.log  
+            </fileNamePattern>  
+            <!-- 日志最大的历史 60天 -->  
+            <maxHistory>${maxHistory}</maxHistory>  
+        </rollingPolicy>  
+        <encoder>  
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger - %msg%n</pattern>  
+        </encoder>  
+    </appender>  
+      
+      
+      
+      
+    <!-- DEBUG级别日志 appender -->  
+    <appender name="DEBUG" class="ch.qos.logback.core.rolling.RollingFileAppender">  
+        <!-- 过滤器，只记录DEBUG级别的日志 -->  
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">  
+            <level>DEBUG</level>  
+            <onMatch>ACCEPT</onMatch>  
+            <onMismatch>DENY</onMismatch>  
+        </filter>  
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">  
+            <!-- 按天回滚 daily -->  
+            <fileNamePattern>${log_dir}/%d{yyyy-MM-dd}/debug-log.log  
+            </fileNamePattern>  
+            <!-- 日志最大的历史 60天 -->  
+            <maxHistory>${maxHistory}</maxHistory>  
+        </rollingPolicy>  
+        <encoder>  
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger - %msg%n</pattern>  
+        </encoder>  
+    </appender>  
+      
+      
+      
+      
+    <!-- TRACE级别日志 appender -->  
+    <appender name="TRACE" class="ch.qos.logback.core.rolling.RollingFileAppender">  
+        <!-- 过滤器，只记录ERROR级别的日志 -->  
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">  
+            <level>TRACE</level>  
+            <onMatch>ACCEPT</onMatch>  
+            <onMismatch>DENY</onMismatch>  
+        </filter>  
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">  
+            <!-- 按天回滚 daily -->  
+            <fileNamePattern>${log_dir}/%d{yyyy-MM-dd}/trace-log.log  
+            </fileNamePattern>  
+            <!-- 日志最大的历史 60天 -->  
+            <maxHistory>${maxHistory}</maxHistory>  
+        </rollingPolicy>  
+        <encoder>  
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger - %msg%n</pattern>  
+        </encoder>  
+    </appender>  
+  
+    <logger name="java.sql.PreparedStatement" value="DEBUG" />    
+    <logger name="java.sql.Connection" value="DEBUG" />    
+    <logger name="java.sql.Statement" value="DEBUG" />    
+    <logger name="com.ibatis" value="DEBUG" />    
+    <logger name="com.ibatis.common.jdbc.SimpleDataSource" value="DEBUG" />    
+    <logger name="com.ibatis.common.jdbc.ScriptRunner" level="DEBUG"/>    
+    <logger name="com.ibatis.sqlmap.engine.impl.SqlMapClientDelegate" value="DEBUG" />    
+      
+      
+      
+    <!-- root级别   DEBUG -->  
+    <root level="INFO">
+        <!-- 控制台输出 -->  
+        <appender-ref ref="STDOUT" />  
+        <!-- 文件输出 -->  
+        <appender-ref ref="ERROR" />  
+        <appender-ref ref="INFO" />  
+        <appender-ref ref="WARN" />  
+        <appender-ref ref="DEBUG" />  
+        <appender-ref ref="TRACE" />  
+    </root>  
+</configuration>  
 ```
 
 ## 封装基本接口进出信息
