@@ -7,6 +7,7 @@
 2. 修正`QmBase`在通用方法中如果字段名是数据库关键词导致SQL语法错误问题
 3. 新增`QmBase`新特性，`@QmTable`可以设置`style`属性，该属性为`QmStyle`枚举类，用于数据库风格为下划线时通用数据持久层的支持。
 4. 修正`@QmBody`标注`List<Map<String,Object>`时,导致异常的`bug`
+5. 废弃`QmSecurityUtils`类，新的类`QmSecurityManager`进行代替。(V0.6版本以上将不在支持`QmSecurityUtils`)
 
 > 实体类下划线映射官方配置
 
