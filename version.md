@@ -14,7 +14,7 @@
 ```yml
 mybatis: 
   configuration:
-    map-underscore-to-camel-case: false #是否启动数据库下划线自动映射实体
+    map-underscore-to-camel-case: true#是否启动数据库下划线自动映射实体
 ```
 
 
