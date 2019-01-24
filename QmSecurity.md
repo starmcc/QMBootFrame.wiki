@@ -1,4 +1,4 @@
-#  QmSecurity安全框架（V0.3.5）
+#  QmSecurity安全框架（V0.5.1）
 
 ## 描述
 
@@ -65,8 +65,8 @@ public class MyRealm implements QmSecurityRealm {
 @ResponseBody
 // 标注了`@QmPass`注解是忽略登录和授权
 public @QmPass String login() {
-    // 利用QmSecurityUtils获取qmbject实例。
-    Qmbject qmbject = QmSecurityUtils.getQmbject();
+    // 利用QmSecurityManager获取qmbject实例。
+    Qmbject qmbject = QmSecurityManager.getQmbject();
     // 创建token签名信息QmTokenInfo，并配置该对象的信息
     QmTokenInfo qmTokenInfo = new QmTokenInfo();
     // userName为必须字段，用户唯一识别
