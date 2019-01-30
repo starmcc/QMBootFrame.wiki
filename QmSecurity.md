@@ -1,4 +1,4 @@
-#  QmSecurity安全框架（V0.5.1）
+#  QmSecurity安全框架（V0.6.0）
 
 ## 描述
 
@@ -45,13 +45,21 @@ public class SecurityConfig {
 
 ```java
 public class MyRealm implements QmSecurityRealm {
+
+    @Autowired
+    private RoleService roleService;
+
+
     @Override
     public List<String> authorizationPermissions(int roleId) {
-        // 创建一个该角色的权限的集合
-        List<String> permission = new ArrayList<>();
-        // 添加该角色允许访问的URL匹配权限
-        permission.add("/**");
-        return permission;
+        // 获取该角色的权限集合
+        List<Permissions> permissionsList = roleService.getPermissions(roleId);
+        // 把权限拆箱出来，返回给框架
+        List<String> matchUrls = new ArrayList<>();
+        for (Permissions permission : permissionsList) {
+            matchUrls.add(permission.getMatchUrl());
+        }
+        return matchUrls;
     }
 }
 ```
@@ -61,20 +69,28 @@ public class MyRealm implements QmSecurityRealm {
 > 使用`@QmPass`注解标注登录接口
 
 ```java
+@QmPass
 @GetMapping("/login")
-@ResponseBody
-// 标注了`@QmPass`注解是忽略登录和授权
-public @QmPass String login() {
+public String login() {
+    User user = userService.login("admin","123");
+    if (user == null) {
+        // 登录失败
+        return super.sendJSON(QmCode._2);
+    }
     // 利用QmSecurityManager获取qmbject实例。
     Qmbject qmbject = QmSecurityManager.getQmbject();
     // 创建token签名信息QmTokenInfo，并配置该对象的信息
     QmTokenInfo qmTokenInfo = new QmTokenInfo();
     // userName为必须字段，用户唯一识别
-    qmTokenInfo.setUserName("username");
+    qmTokenInfo.setUserName(user.getUserCode());
     // 角色id为必须字段，用户角色唯一id
-    qmTokenInfo.setRoleId(1);
+    qmTokenInfo.setRoleId(user.getRoleId());
+    // 设置其他信息，这里直接把整个user转json储存起来，实际开发中请勿这样操作。
+    Map<String,String> infoMap = new HashMap<>();
+    infoMap.put("userJson", JSON.toJSONString(user));
+    qmTokenInfo.setInfoMap(infoMap);
     // 调用login方法，并设置他的过期时间，生成token
-    String token = qmbject.login(qmTokenInfo, 100);
+    String token = qmbject.login(qmTokenInfo, 60 * 60);
     // 将token返回给前端
     return super.sendJSON(QmCode._1, token);
 }
@@ -83,8 +99,6 @@ public @QmPass String login() {
 ### **Step.4**
 
 > 访问其他接口时，如果请求header中没有token，token校验失败，授权失败，都会直接被拦截，同时返回相应的JSON信息。
-
-
 
 ## @QmPass注解
 
@@ -105,11 +119,18 @@ public @QmPass String login() {
 ### 示例
 
 ```Java
+/**
+ * 如果只需要登录，不需要授权，
+ * 则可以在此设置QmPass的属性needLogin = true
+ * @return
+ */
+@QmPass(needLogin = true)
 @GetMapping("/hello")
-    public @QmPass(needLogin = true) String hello() {
-    return super.sendJSON(QmCode._1, "hello");
+public String hello() {
+    return super.sendJSON(QmCode._1, "helloWorld");
 }
 ```
+
 
 > 上述标识该方法只会执行登录认证，而忽略授权认证。
 
@@ -122,6 +143,13 @@ public @QmPass String login() {
 ### 属性
 
 - userName
+    > 用户唯一识别，框架以此作为主要依仗进行整体校验基础。
+
+- roleId
+    > 角色id，主要用于校验权限，在`myRealm`中回调便于进行一些权限授权处理。
+
+- infoMap
+    > 用户信息，可用于储存用户相关信息，便于其他方法方便取出。(注意：勿将用户密码等重要信息储存在内)
 
 ## 权限对象QmPermissions
 
@@ -135,8 +163,6 @@ public @QmPass String login() {
   - 用户的角色id
 - matchUrls（List）
   - 用户可以访问的URL模糊匹配路径（通俗为权限list）
-
-
 
 
 ## 主体对象Qmbject
