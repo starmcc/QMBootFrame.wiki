@@ -1,20 +1,19 @@
 # 项目配置文件
 
-## V0.4.0 配置文件
+## V0.6.0 配置文件
 
-> 配置模板
+> YML配置文件
 
-```yaml
+```yml
 #※※※※※※※※※※※※Server※※※※※※※※※※※※
 server:
   port: 80
   tomcat: 
       url-encoding: UTF-8
-  servlet: 
-    session: 
-      timeout: 60
+  servlet:
+    context-path: #项目路径
 #※※※※※※※※※※※※SpringBoot基础配置※※※※※※※※※※※※
-spring: 
+spring:
   datasource: #主数据源
     type: 'com.alibaba.druid.pool.DruidDataSource'
     driverClassName: 'com.mysql.cj.jdbc.Driver'
@@ -46,7 +45,7 @@ spring:
     #合并多个DruidDataSource的监控数据
     useGlobalDataSourceStat: true
   # MVC 配置
-  mvc: 
+  mvc:
     #出现错误时, 直接抛出异常
     throw-exception-if-no-handler-found: true
   resources: 
@@ -59,6 +58,14 @@ spring:
     ehcache: 
       #指定ehcache配置文件路径
       config: 'classpath:ehcache.xml'
+  #配置thymeleaf 官方推荐模板引擎
+  thymeleaf:
+    prefix: 'classpath:/views/'
+    suffix: '.html'
+    mode: 'HTML'
+    encoding: 'UTF-8'
+    content-type: 'text/html'
+    cache: false # 开发阶段务必关闭缓存
   #※※※Redis缓存服务器※※※
   redis: 
     database: 0 #Redis数据库索引（默认为0）
@@ -76,39 +83,49 @@ spring:
 #※※※※※※※※※※※※Mybatis※※※※※※※※※※※※
 mybatis:
   type-aliases-package: com.qm.code.entity
-  mapper-locations: 
-  - 'classpath*:com/qm/frame/mybatis/mapper/QmMapper.xml'
-  - 'classpath*:com/qm/code/sql/**Mapper.xml'
+  mapper-locations:
+  - 'classpath*:**/*Mapper.xml' # 该行配置请勿修改
+  configuration:  #是否启动数据库下划线自动映射实体
+    map-underscore-to-camel-case: false
 #※※※※※※※※※※※※Logger※※※※※※※※※※※※
 logging:
   config: 'classpath:logback-spring.xml'
+```
 
-#※※※※※※※※※※※※QmFrame※※※※※※※※※※※※
-qmframe:
-  #※※※请求数据设置※※※
-  send: 
-    requestDataKey: value #请求数据时，根据该key名解析数据(Rest风格)
-    responseDataKey: value #返回数据时，使用的最外层key名(Rest风格)
-  #※※※阿里Druid后台监控※※※
-  druid: 
-    allow: localhost #白名单
-    deny: #黑名单
-    loginUsername: admin #账号
-    loginPassword: 123 #密码
-    resetEnable: false #是否可重置数据
-  #※※※AES加密设置※※※
-  aes:
-    start: false #是否启用AES对称加密传输
-    key: 'asdhaisodwasihcosancoiwasn' #AES秘钥
-    encoding: UTF-8 #统一使用的编码方式
-    number: 1 #加密次数
-  
-  #※※※版本控制※※※
-  version: 
-    start: false #是否开启版本控制(ture时,每个请求需在header带上version参数,参数值version)
-    version: '1.0.0' #系统目前版本编号
-    permitVersions: #系统容忍请求版本编号(默认允许当前版本)
-    - '1.0.1'
-    - '1.0.2'
-    
+> qm-frame.properties配置文件
+
+```properties
+#※※※※※※※※※ DRUID ※※※※※※※※※
+#白名单
+druid.allow=localhost
+#黑名单
+druid.deny=
+#账号
+druid.login.username=admin
+#密码
+druid.login.password=123
+#是否可重置数据
+druid.reset.enable=false
+#※※※※※※※※※AES加密设置※※※※※※※※※
+#是否启用aes对称加密传输
+aes.start=false
+#aes秘钥
+aes.key=asdhaisodwasihcosancoiwasn
+#统一使用的编码方式
+aes.encoding=UTF-8
+#加密次数
+aes.number=1
+#※※※※※※※※※请求数据设置※※※※※※※※※
+#请求数据时，根据该key名解析数据(rest风格)
+request.data-key=value
+#返回数据时，使用的最外层key名(rest风格)
+response.data-key=value
+#※※※※※※※※※版本控制※※※※※※※※※
+#是否开启版本控制(ture时,每个请求需在header带上version参数,参数值version)
+version.start=false
+#系统目前版本编号
+version.now=1.0.0
+#系统容忍请求版本编号(默认允许当前版本)
+version.allows-[0]:1.0.1
+version.allows-[1]:1.0.2
 ```
