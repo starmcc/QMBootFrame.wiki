@@ -10,6 +10,7 @@
 * [控制访问层](https://github.com/starmcc/QMBootFrame/wiki/Controller)
 * [异常封装类](https://github.com/starmcc/QMBootFrame/wiki/Exception)
 * [日志封装类](https://github.com/starmcc/QMBootFrame/wiki/Logger)
+* [AOP切入接口](https://github.com/starmcc/QMBootFrame/wiki/AopAspect)
 
 ## 安全框架
 

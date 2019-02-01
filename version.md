@@ -1,5 +1,12 @@
 # 更新日志
 
+## V0.6.1
+> 2019年2月2日04:41
+
+1. 修正配置文件`qm-frame.properties`中的`request.data-key`更变为`body.request.key`，`response.data-key`更变为`body.response.key`。
+2. 新增AOP方法退出时触发`QmResponseOut`接口。可继承该接口。详细请查看帮助文档-[AOP切入接口]
+
+
 ## V0.6.0 beta1
 > 2019年1月30日22:16
 
