@@ -8,7 +8,7 @@
 
 ## 使用
 
-> 继承QmOutMethod接口
+> 实现QmOutMethod接口
 
 ```java
 public class MyOutMethod implements QmOutMethod {
