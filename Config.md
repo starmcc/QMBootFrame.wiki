@@ -1,6 +1,6 @@
 # 项目配置文件
 
-## V0.6.0 配置文件
+## V0.7.0 配置文件
 
 > YML配置文件
 
@@ -117,9 +117,9 @@ aes.encoding=UTF-8
 aes.number=1
 #※※※※※※※※※请求数据设置※※※※※※※※※
 #请求数据时，根据该key名解析数据(rest风格)
-request.data-key=value
+body.request.key=value
 #返回数据时，使用的最外层key名(rest风格)
-response.data-key=value
+body.response.key=value
 #※※※※※※※※※版本控制※※※※※※※※※
 #是否开启版本控制(ture时,每个请求需在header带上version参数,参数值version)
 version.start=false
@@ -128,4 +128,15 @@ version.now=1.0.0
 #系统容忍请求版本编号(默认允许当前版本)
 version.allows-[0]:1.0.1
 version.allows-[1]:1.0.2
+
+#※※※※※※※※※日志记录※※※※※※※※※
+controller.aop.extend.class=
+
+#※※※※※※※※※遇到404或500时,是否使用重定向※※※※※※※※※
+#默认为false,即使用json进行返回
+redirect.error.type=false
+#遇到404时重定向的路径
+redirect.error.404.uri=/error
+#遇到500时重定向的路径
+redirect.error.500.uri=/error
 ```
