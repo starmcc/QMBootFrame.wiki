@@ -14,7 +14,9 @@
 
 ## 安全框架
 
-* [Qm安全框架](https://github.com/starmcc/QMBootFrame/wiki/QmSecurity)
+* [QmSecurity介绍](https://github.com/starmcc/QMBootFrame/wiki/QmSecurity)
+* [Token校验机制](https://github.com/starmcc/QMBootFrame/wiki/QmSecurityTokenPattern)
+* [Session校验机制](https://github.com/starmcc/QMBootFrame/wiki/QmSecuritySessionPattern)
 
 ## 更新日志
 

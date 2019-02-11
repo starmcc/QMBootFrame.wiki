@@ -1,120 +1,50 @@
-#  QmSecurity安全框架（V0.7.0）
+*   [QmSecurity安全框架(V0.7.1)](#qmsecurity安全框架v071)
+    *   [描述](#描述)
+        *   [Token校验机制](#token校验机制)
+        *   [Session校验机制](#session校验机制)
+        *   [内部协调](#内部协调)
+    *   [@QmPass注解](#qmpass注解)
+        *   [描述](#描述-1)
+        *   [使用方法](#使用方法)
+        *   [示例](#示例)
+    *   [QmTokenInfo(Token机制)](#qmtokeninfotoken机制)
+        *   [描述](#描述-2)
+        *   [属性](#属性)
+    *   [QmSessionInfo(Session机制)](#qmsessioninfosession机制)
+        *   [描述](#描述-3)
+        *   [属性](#属性-1)
+    *   [QmPermissions(权限对象)](#qmpermissions权限对象)
+        *   [描述](#描述-4)
+        *   [属性](#属性-2)
+    *   [主体对象Qmbject](#主体对象qmbject)
+        *   [登录](#登录)
+        *   [登录(Session机制)](#登录session机制)
+        *   [更新/获取用户角色信息](#更新获取用户角色信息)
+        *   [获取缓存中所有角色信息](#获取缓存中所有角色信息)
+        *   [获取当前登录用户信息](#获取当前登录用户信息)
+        *   [获取当前登录用户信息(Session机制)](#获取当前登录用户信息session机制)
+        *   [设置当前登录用户信息(Session机制)](#设置当前登录用户信息session机制)
 
-> 正在修正文档ing
+
+#  QmSecurity安全框架(V0.7.1)
+
+> 现在的安全框架与QmBootFrame毫无干系，在以后的版本中可能会进行分离。这是一个独立的安全框架！
 
 ## 描述
 
-​	QmSecurity是利用JWT+AES进行token生成，建立自身拦截器并对请求进行登录认证和授权认证，如果不通过，则自动踢出请求并返回对应的JSON信息。
+​> QmSecurity是利用拦截器进行一系列安全校验的权限框架，它兼容两种模式的校验机制。
 
-​	而框架内部提供接口，由调用者实现授权过程，不接管登录认证操作，只辅助生成密度较高的token字符串，专注于校验机制，所见即所得，这是一个轻量级的URL权限框架。
+### Token校验机制
 
-## 如何使用？
+    利用JWT+AES进行token生成，建立自身拦截器并对请求进行登录认证和授权认证。如果不通过，则自动踢出请求并返回对应的JSON信息，从而达到无状态机制。
 
-### **Step.1**
+### Session校验机制
 
-> 创建配置类`SecurityConfig`
+    利用servlet容器提供的session制度进行用户信息储存和校验，在web项目开发，内置jsp等模板语言进行页面开发时使用的一种服务器有状态机制。
 
-```Java
-@Configuration
-public class SecurityConfig {
+### 内部协调
 
-    @Bean
-    public MyRealm settingMyRealm(){
-        // 将自己实现的Realm注入Spring容器中。
-        return new MyRealm();
-    }
-
-    @Bean
-    public QmSercurityContent setQmSecurityBasic(MyRealm myRealm) {
-        // 创建一个QmSecurityContent初始配置
-        QmSecurityContent qmSecurityContent = new QmSecurityContent();
-        // 设置使用哪种校验机制 session or token 默认为 token
-        qmSecurityContent.setSessionOrToken("session");
-        // setTokenSecret 设置token加密秘钥
-        qmSecurityContent.setTokenSecret("key2018s2312tarmcc");
-        // setQmSecurityRealm 设置自定义的Realm
-        qmSecurityContent.setQmSecurityRealm(myRealm);
-        // 设置加密次数
-        qmSecurityContent.setEncryptNumber(1);
-
-        // ========下列为选择性设置==========
-        // 设置是否使用重定向返回
-        qmSecurityContent.setUseRedirect(true);
-        // 如果设置了重定向返回则需设置重定向路径
-        QmErrorRedirectUrl qmErrorRedirectUrl = new QmErrorRedirectUrl();
-        // 当登录超时重定向的路径
-        qmErrorRedirectUrl.setNotLoginRedirectUrl("/mvc/index");
-        // 当访问权限不足时重定向返回的路径
-        qmErrorRedirectUrl.setPermissionDeniedRedirectUrl("/mvc/index");
-        // 把对象设置到配置中
-        qmSecurityContent.setQmErrorRedirectUrl(qmErrorRedirectUrl);
-        // ========End======================
-        // 返回该对象交由Spring容器
-        return qmSecurityContent;
-    }
-}
-```
-
-### **Step.2**
-
-> 创建自定义的`MyRealm`并实现`QmSecurityRealm`接口
-
-```java
-public class MyRealm implements QmSecurityRealm {
-
-    @Autowired
-    private RoleService roleService;
-
-
-    @Override
-    public List<String> authorizationPermissions(int roleId) {
-        // 获取该角色的权限集合
-        List<Permissions> permissionsList = roleService.getPermissions(roleId);
-        // 把权限拆箱出来，返回给框架
-        List<String> matchUrls = new ArrayList<>();
-        for (Permissions permission : permissionsList) {
-            matchUrls.add(permission.getMatchUrl());
-        }
-        return matchUrls;
-    }
-}
-```
-
-### **Step.3**
-
-> 使用`@QmPass`注解标注登录接口
-
-```java
-@QmPass
-@GetMapping("/login")
-public String login() {
-    User user = userService.login("admin","123");
-    if (user == null) {
-        // 登录失败
-        return super.sendJSON(QmCode._2);
-    }
-    // 利用QmSecurityManager获取qmbject实例。
-    Qmbject qmbject = QmSecurityManager.getQmbject();
-    // 创建token签名信息QmTokenInfo，并配置该对象的信息
-    QmTokenInfo qmTokenInfo = new QmTokenInfo();
-    // userName为必须字段，用户唯一识别
-    qmTokenInfo.setUserName(user.getUserCode());
-    // 角色id为必须字段，用户角色唯一id
-    qmTokenInfo.setRoleId(user.getRoleId());
-    // 设置其他信息，这里直接把整个user转json储存起来，实际开发中请勿这样操作。
-    Map<String,String> infoMap = new HashMap<>();
-    infoMap.put("userJson", JSON.toJSONString(user));
-    qmTokenInfo.setInfoMap(infoMap);
-    // 调用login方法，并设置他的过期时间，生成token
-    String token = qmbject.login(qmTokenInfo, 60 * 60);
-    // 将token返回给前端
-    return super.sendJSON(QmCode._1, token);
-}
-```
-
-### **Step.4**
-
-> 访问其他接口时，如果请求header中没有token，token校验失败，授权失败，都会直接被拦截，同时返回相应的JSON信息。
+    框架内部提供接口，由调用者实现授权过程，不接管登录认证操作，只辅助生成密度较高的token字符串，专注于校验机制，所见即所得，这是一个轻量级的URL权限框架。
 
 ## @QmPass注解
 
@@ -125,11 +55,11 @@ public String login() {
 ### 使用方法
 
 > 在方法上标注了该注解后，则该方法不会经过登录认证和授权认证。
->
+
 > 除此之外，注解中有一个属性`needLogin`。
->
+
 > 该属性默认为false，表明不需要登录认证。
->
+
 > 如果该属性设置为true，则表明需要登录认证，但忽略授权认证。
 
 ### 示例
@@ -147,27 +77,42 @@ public String hello() {
 }
 ```
 
-
 > 上述标识该方法只会执行登录认证，而忽略授权认证。
 
-## 签名对象QmTokenInfo
+
+## QmTokenInfo(Token机制)
 
 ### 描述
 
-> 该对象用于签发登录token、保存登录用户预留信息。
+> 该对象相当于用户主体，使用token校验机制时用于签发登录token、保存登录用户预留信息。
 
 ### 属性
 
-- userName
+- [String]userName
     > 用户唯一识别，框架以此作为主要依仗进行整体校验基础。
 
-- roleId
+- [Integer] roleId
     > 角色id，主要用于校验权限，在`myRealm`中回调便于进行一些权限授权处理。
 
-- infoMap
+- [Map<String,String>] infoMap
     > 用户信息，可用于储存用户相关信息，便于其他方法方便取出。(注意：勿将用户密码等重要信息储存在内)
 
-## 权限对象QmPermissions
+
+## QmSessionInfo(Session机制)
+
+### 描述
+
+> 该对象相当于用户主体，使用session校验机制时使用，用于记录用户信息。
+
+### 属性
+
+- [Object] user
+  > 用户主体信息对象存放变量，框架以此作为用户主体对象。
+
+- [Integer] roleId
+  > 角色id，主要用于校验权限，在`myRealm`中回调便于进行一些权限授权处理。
+
+## QmPermissions(权限对象)
 
 ### 描述
 
@@ -175,10 +120,10 @@ public String hello() {
 
 ### 属性
 
-- roleId（int）
+- roleId(int)
   - 用户的角色id
-- matchUrls（List）
-  - 用户可以访问的URL模糊匹配路径（通俗为权限list）
+- matchUrls(List)
+  - 用户可以访问的URL模糊匹配路径(通俗为权限list)
 
 
 ## 主体对象Qmbject
@@ -198,7 +143,7 @@ String login(QmTokenInfo qmTokenInfo,long expireTime);
 - `QmTokenInfo `
   - 该对象用于`token`签名对象。
 - `expireTime`
-  - `token` 有效时长（秒作单位）
+  - `token` 有效时长(秒作单位)
 
 > 返回值
 
@@ -208,6 +153,25 @@ String login(QmTokenInfo qmTokenInfo,long expireTime);
 > 说明
 
 该接口提供给登录方法调用，在生成token前请校验用户名和密码正确后，在进行调用，生成的token经过双签加密，提高安全性。
+
+### 登录(Session机制)
+
+> 接口
+
+```java
+void loginForSession(QmSessionInfo qmSessionInfo, final int expireTime);
+```
+
+> 参数
+
+- `QmSessionInfo`
+  - 该对象用于session用户主体对象。
+- `expireTime`
+  - `session`有效时长(秒作单位)
+
+> 说明
+
+该接口提供给登录方法调用，有别于`login`接口方法，该接口主要运用于使用`session校验机制`时进行登录，同样需要先校验用户账号密码正确后进行调用，无返回值。
 
 ### 更新/获取用户角色信息
 
@@ -276,3 +240,32 @@ QmTokenInfo getTokenInfo();
 > 说明
 
 当头部带有token的字符串被校验成功并授权进入接口后，可以调用此接口获取当前用户的具体信息，这些信息都是在登录时保存的签名信息。
+
+### 获取当前登录用户信息(Session机制)
+
+> 接口
+
+```java
+QmSessionInfo getSessionInfo();
+```
+
+> 返回值
+
+- `QmSessionInfo`
+  - 用户session主体对象
+
+> 说明
+
+当用户进行过登录，并且内部使用session校验机制且授权成功进入接口后可调用此接口获取当前用户的主体对象。
+
+### 设置当前登录用户信息(Session机制)
+
+> 接口
+
+```java
+void setSessionInfo(QmSessionInfo qmSessionInfo);
+```
+
+> 说明
+
+可更新用户的主体信息，当用户资料修改或者某些信息修改时可调用此接口修改用户主体信息，同时会更新到session容器中。
