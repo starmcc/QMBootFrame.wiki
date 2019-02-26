@@ -18,6 +18,10 @@
 * [Token校验机制](https://github.com/starmcc/QMBootFrame/wiki/QmSecurityTokenPattern)
 * [Session校验机制](https://github.com/starmcc/QMBootFrame/wiki/QmSecuritySessionPattern)
 
+## 视图框架
+
+* [视图框架](https://github.com/starmcc/QMBootFrame/wiki/Views)
+
 ## 更新日志
 
 * [版本日志](https://github.com/starmcc/QMBootFrame/wiki/Version)

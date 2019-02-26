@@ -26,7 +26,7 @@
         *   [设置当前登录用户信息(Session机制)](#设置当前登录用户信息session机制)
 
 
-#  QmSecurity安全框架(V0.7.1)
+#  QmSecurity安全框架(V0.7.2)
 
 > 现在的安全框架与QmBootFrame毫无干系，在以后的版本中可能会进行分离。这是一个独立的安全框架！
 
@@ -89,12 +89,15 @@ public String hello() {
 ### 属性
 
 - [String]userName
+
     > 用户唯一识别，框架以此作为主要依仗进行整体校验基础。
 
 - [Integer] roleId
+
     > 角色id，主要用于校验权限，在`myRealm`中回调便于进行一些权限授权处理。
 
 - [Map<String,String>] infoMap
+
     > 用户信息，可用于储存用户相关信息，便于其他方法方便取出。(注意：勿将用户密码等重要信息储存在内)
 
 
@@ -107,9 +110,11 @@ public String hello() {
 ### 属性
 
 - [Object] user
+
   > 用户主体信息对象存放变量，框架以此作为用户主体对象。
 
 - [Integer] roleId
+
   > 角色id，主要用于校验权限，在`myRealm`中回调便于进行一些权限授权处理。
 
 ## QmPermissions(权限对象)

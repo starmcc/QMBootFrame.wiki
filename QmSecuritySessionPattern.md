@@ -24,16 +24,6 @@ public class SecurityConfig {
         qmSecurityContent.setSessionOrToken("session");
         // setQmSecurityRealm 设置自定义的Realm
         qmSecurityContent.setQmSecurityRealm(myRealm);
-        // 设置是否使用重定向返回
-        qmSecurityContent.setUseRedirect(true);
-        // 如果设置了重定向返回则需设置重定向路径
-        QmErrorRedirectUrl qmErrorRedirectUrl = new QmErrorRedirectUrl();
-        // 当登录超时重定向的路径
-        qmErrorRedirectUrl.setNotLoginRedirectUrl("/mvc/index");
-        // 当访问权限不足时重定向返回的路径
-        qmErrorRedirectUrl.setPermissionDeniedRedirectUrl("/mvc/index");
-        // 把对象设置到配置中
-        qmSecurityContent.setQmErrorRedirectUrl(qmErrorRedirectUrl);
         // 返回该对象交由Spring容器
         return qmSecurityContent;
     }
