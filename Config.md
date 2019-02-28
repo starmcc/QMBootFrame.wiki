@@ -1,6 +1,6 @@
 # 项目配置文件
 
-## V0.7.2 配置文件
+## V0.7.3 配置文件
 
 > YML配置文件
 
@@ -85,8 +85,9 @@ mybatis:
   type-aliases-package: com.qm.code.entity
   mapper-locations:
   - 'classpath*:**/*Mapper.xml' # 该行配置请勿修改
-  configuration:  #是否启动数据库下划线自动映射实体
-    map-underscore-to-camel-case: false
+  configuration:  
+    map-underscore-to-camel-case: false #是否启动数据库下划线自动映射实体
+    auto-mapping-behavior: full # resultMap 自动映射级别设置
 #※※※※※※※※※※※※Logger※※※※※※※※※※※※
 logging:
   config: 'classpath:logback-spring.xml'
@@ -120,6 +121,10 @@ aes.number=1
 body.request.key=value
 #返回数据时，使用的最外层key名(rest风格)
 body.response.key=value
+#特殊请求不进行解析(包括版本控制和解析json等)
+#该配置主要排除第三方API调用接口时特殊请求而框架自动解析json的问题
+#适用于动态配置，例：/user/**
+request.special.uri-[0]=
 #※※※※※※※※※版本控制※※※※※※※※※
 #是否开启版本控制(ture时,每个请求需在header带上version参数,参数值version)
 version.start=false
