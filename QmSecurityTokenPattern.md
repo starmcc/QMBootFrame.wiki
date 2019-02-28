@@ -17,7 +17,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public QmSercurityContent setQmSecurityBasic(MyRealm myRealm) {
+    public QmSercurityContent setQmSecurityContent(MyRealm myRealm) {
         // 创建一个QmSecurityContent初始配置
         QmSecurityContent qmSecurityContent = new QmSecurityContent();
         // 设置使用哪种校验机制 session or token 默认为 token
@@ -28,6 +28,8 @@ public class SecurityConfig {
         qmSecurityContent.setQmSecurityRealm(myRealm);
         // 设置加密次数
         qmSecurityContent.setEncryptNumber(1);
+        // 需要排除的静态资源路径
+        qmSecurityContent.setExcludePathPatterns("/views/**");
         // 返回该对象交由Spring容器
         return qmSecurityContent;
     }
