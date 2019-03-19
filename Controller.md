@@ -62,25 +62,6 @@ String value() default "";
 > 封装QmController类
 
 ```java
-package com.qm.frame.basic.controller;
-
-import com.alibaba.fastjson.JSONObject;
-import com.alibaba.fastjson.serializer.SerializerFeature;
-import com.qm.frame.basic.config.QmFrameContent;
-import com.qm.frame.basic.util.AESUtil;
-import org.apache.commons.text.StringEscapeUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
-
 /**
  * Copyright © 2018浅梦工作室. All rights reserved.
  *
