@@ -17,23 +17,7 @@
 
 ## 修改配置文件
 
-> 修改`qm-frame.properties`
-
-> 修改`阿里Druid后台监控`的相关配置
-
-```properties
-#※※※※※※※※※ DRUID ※※※※※※※※※
-#白名单
-druid.allow=localhost
-#黑名单
-druid.deny=
-#账号
-druid.login.username=admin
-#密码
-druid.login.password=123
-#是否可重置数据
-druid.reset.enable=false
-```
+> 修改`db.properties`数据库配置文件
 
 > 修改Mybatis的实体类包路径
 

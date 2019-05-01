@@ -95,4 +95,4 @@ public String login() {
 
 ### **Step.4**
 
-> 访问其他接口时，如果请求header中没有token，token校验失败，授权失败，都会直接被拦截，同时返回相应的JSON信息。
+> 访问其他接口时，如果请求`header`中没有`token`，`token`校验失败，授权失败，都会直接被拦截，同时返回相应的`JSON`信息。

@@ -17,9 +17,13 @@
 
   > 数据持久层统一使用`QmBase`进行数据层开发。独立Mapper文件，无需创建Dao文件。
 
-- Druid数据库连接池。（公认`Java`最友好的数据库连接池）
+- Druid数据库连接池。
 
-  > 项目启动时直接访问`http://localhost/druid`即可
+  > 公认`Java`最友好的数据库连接池。
+
+- DBCP2数据库连接池。
+
+  > 小项目的常青树。
 
 - QmSercurity权限管理器
 

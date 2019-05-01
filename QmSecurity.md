@@ -26,7 +26,7 @@
         *   [设置当前登录用户信息(Session机制)](#设置当前登录用户信息session机制)
 
 
-#  QmSecurity安全框架(V0.7.2)
+#  QmSecurity安全框架(V0.9.0)
 
 > 现在的安全框架与QmBootFrame毫无干系，在以后的版本中可能会进行分离。这是一个独立的安全框架！
 
@@ -58,9 +58,9 @@
 
 > 除此之外，注解中有一个属性`needLogin`。
 
-> 该属性默认为false，表明不需要登录认证。
+> 该属性默认为`false`，表明不需要登录认证，忽略授权认证。
 
-> 如果该属性设置为true，则表明需要登录认证，但忽略授权认证。
+> 如果该属性设置为`true`，则表明需要登录认证，忽略授权认证。
 
 ### 示例
 
@@ -105,7 +105,7 @@ public String hello() {
 
 ### 描述
 
-> 该对象相当于用户主体，使用session校验机制时使用，用于记录用户信息。
+> 该对象相当于用户主体，使用`session`校验机制时使用，用于记录用户信息。
 
 ### 属性
 
@@ -126,9 +126,9 @@ public String hello() {
 ### 属性
 
 - roleId(int)
-  - 用户的角色id
+  - 用户的角色`id`
 - matchUrls(List)
-  - 用户可以访问的URL模糊匹配路径(通俗为权限list)
+  - 用户可以访问的`URL`模糊匹配路径(通俗为权限`List`)
 
 
 ## 主体对象Qmbject
@@ -157,7 +157,7 @@ String login(QmTokenInfo qmTokenInfo,long expireTime);
 
 > 说明
 
-该接口提供给登录方法调用，在生成token前请校验用户名和密码正确后，在进行调用，生成的token经过双签加密，提高安全性。
+该接口提供给登录方法调用，在生成`token`前请校验用户名和密码正确后，在进行调用，生成的`token`经过双签加密，提高安全性。
 
 ### 登录(Session机制)
 
@@ -170,7 +170,7 @@ void loginForSession(QmSessionInfo qmSessionInfo, final int expireTime);
 > 参数
 
 - `QmSessionInfo`
-  - 该对象用于session用户主体对象。
+  - 该对象用于`session`用户主体对象。
 - `expireTime`
   - `session`有效时长(秒作单位)
 
@@ -244,7 +244,7 @@ QmTokenInfo getTokenInfo();
 
 > 说明
 
-当头部带有token的字符串被校验成功并授权进入接口后，可以调用此接口获取当前用户的具体信息，这些信息都是在登录时保存的签名信息。
+当头部带有`token`的字符串被校验成功并授权进入接口后，可以调用此接口获取当前用户的具体信息，这些信息都是在登录时保存的签名信息。
 
 ### 获取当前登录用户信息(Session机制)
 
@@ -261,7 +261,7 @@ QmSessionInfo getSessionInfo();
 
 > 说明
 
-当用户进行过登录，并且内部使用session校验机制且授权成功进入接口后可调用此接口获取当前用户的主体对象。
+当用户进行过登录，并且内部使用`session`校验机制且授权成功进入接口后可调用此接口获取当前用户的主体对象。
 
 ### 设置当前登录用户信息(Session机制)
 
@@ -273,4 +273,4 @@ void setSessionInfo(QmSessionInfo qmSessionInfo);
 
 > 说明
 
-可更新用户的主体信息，当用户资料修改或者某些信息修改时可调用此接口修改用户主体信息，同时会更新到session容器中。
+可更新用户的主体信息，当用户资料修改或者某些信息修改时可调用此接口修改用户主体信息，同时会更新到`session`容器中。
