@@ -11,6 +11,7 @@
 * [异常封装类](https://github.com/starmcc/QMBootFrame/wiki/Exception)
 * [日志封装类](https://github.com/starmcc/QMBootFrame/wiki/Logger)
 * [AOP切入接口](https://github.com/starmcc/QMBootFrame/wiki/AopAspect)
+* [正则校验](https://github.com/starmcc/QMBootFrame/wiki/Regex)
 
 ## 安全框架
 
