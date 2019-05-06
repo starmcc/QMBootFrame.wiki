@@ -30,6 +30,8 @@ public class SecurityConfig {
         qmSecurityContent.setEncryptNumber(1);
         // 需要排除的静态资源路径
         qmSecurityContent.setExcludePathPatterns("/views/**");
+        // 是否开启Redis管理权限 默认false
+        qmSecurityContent.setStartRedis(false);
         // 返回该对象交由Spring容器
         return qmSecurityContent;
     }
@@ -96,3 +98,4 @@ public String login() {
 ### **Step.4**
 
 > 访问其他接口时，如果请求`header`中没有`token`，`token`校验失败，授权失败，都会直接被拦截，同时返回相应的`JSON`信息。
+

@@ -9,7 +9,7 @@
 <groupId>com.qm</groupId>
 <artifactId>QMBootFrame</artifactId>
 <version>0.0.1-SNAPSHOT</version>
-<packaging>war</packaging>
+<packaging>jar</packaging>
 <!-- 项目名 -->
 <name>QMBootFrame</name>
 <description>Spring-Boot</description>
@@ -19,7 +19,7 @@
 
 > 修改`db.properties`数据库配置文件
 
-> 修改Mybatis的实体类包路径
+> 修改`Mybatis`的实体类包路径
 
 ```yaml
 #※※※※※※※※※※※※Mybatis※※※※※※※※※※※※
@@ -31,4 +31,10 @@ mybatis:
 
 > 注意：`mapper-locations`请勿修改，框架`QmBase`需依赖此扫描。
 
+> `classpath*:**/*Mapper.xml`该配置已经默认扫描整个项目的`mapper`文件，无需更改。
+
 > 配置完成后可直接运行项目即可。
+
+##  启动项目
+
+> 直接运行`QmApplication`的`main`方法即可启动项目。

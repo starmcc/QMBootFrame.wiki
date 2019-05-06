@@ -26,6 +26,8 @@ public class SecurityConfig {
         qmSecurityContent.setQmSecurityRealm(myRealm);
         // 需要排除的静态资源路径
         qmSecurityContent.setExcludePathPatterns("/views/**");
+        // 是否开启Redis管理权限 默认false
+        qmSecurityContent.setStartRedis(false);
         // 返回该对象交由Spring容器
         return qmSecurityContent;
     }
