@@ -1,5 +1,16 @@
 # 更新日志
 
+## V0.9.4 Beta3
+
+> 2019年5月7日11:51
+
+1. 更新`QmSecurity`安全框架的认证机制，现在的`token`校验机制为 校验t`oken` 》过期重签`token` 》放置`Response`的`header`中，字段为`QmSecurityContent.headerTokenKeyName`的值。
+2. 更新`QmSecurity`安全框架配置方法，新的配置在帮助文档中查看。
+3. 现在的`QmSecurity`安全框架完全脱离`Spring`依赖，可单独抽离作为一个新的安全框架。
+4. `token`校验机制依赖`Redis`，在配置中可以自己实现安全框架提供的`Redis`依赖方法，详细请查看帮助文档。
+5. 添加部分`QmSecurity`的异常机制，报错信息一目了然。
+6. 为了更好的维护框架，版本带有Beta是开发版本，只用作尝试性更新，请留意没有带Beta版本的发布。
+
 ## V0.9.3
 
 > 2019年5月6日20:20

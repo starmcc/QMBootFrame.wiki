@@ -1,22 +1,22 @@
-*   [QmSecurity安全框架(V0.7.1)](#qmsecurity安全框架v071)
+*   [QmSecurity安全框架(V0.9.4 - Beta3)](#QmSecurity安全框架(V0.9.4 - Beta3))
     *   [描述](#描述)
-        *   [Token校验机制](#token校验机制)
+        *   [Token校验机制](#Token校验机制)
         *   [Session校验机制](#session校验机制)
         *   [内部协调](#内部协调)
     *   [@QmPass注解](#qmpass注解)
         *   [描述](#描述-1)
         *   [使用方法](#使用方法)
         *   [示例](#示例)
-    *   [QmTokenInfo(Token机制)](#qmtokeninfotoken机制)
+    *   [Token机制(QmTokenInfo)](#Token机制)
         *   [描述](#描述-2)
         *   [属性](#属性)
-    *   [QmSessionInfo(Session机制)](#qmsessioninfosession机制)
+    *   [Session机制(QmSessionInfo)](#Session机制)
         *   [描述](#描述-3)
         *   [属性](#属性-1)
-    *   [QmPermissions(权限对象)](#qmpermissions权限对象)
+    *   [权限对象(QmPermissions)](#权限对象)
         *   [描述](#描述-4)
         *   [属性](#属性-2)
-    *   [主体对象Qmbject](#主体对象qmbject)
+    *   [主体对象(Qmbject](#主体对象qmbject)
         *   [登录](#登录)
         *   [登录(Session机制)](#登录session机制)
         *   [更新/获取用户角色信息](#更新获取用户角色信息)
@@ -26,25 +26,35 @@
         *   [设置当前登录用户信息(Session机制)](#设置当前登录用户信息session机制)
 
 
-#  QmSecurity安全框架(V0.9.3)
+#  QmSecurity安全框架(V0.9.4 - Beta3)
 
-> 现在的安全框架与QmBootFrame毫无干系，在以后的版本中可能会进行分离。这是一个独立的安全框架！
+> 现在的安全框架与`QmBootFrame`毫无干系，这是一个独立的安全框架！
 
 ## 描述
 
-> QmSecurity是利用拦截器进行一系列安全校验的权限框架，它兼容两种模式的校验机制。
+> `QmSecurity`是利用拦截器进行一系列安全校验的权限框架，它兼容两种模式的校验机制。
 
 ### Token校验机制
 
-利用JWT+AES进行token生成，建立自身拦截器并对请求进行登录认证和授权认证。如果不通过，则自动踢出请求并返回对应的JSON信息，从而达到无状态机制。
+利用J`WT`+`AES`进行`token`生成，建立自身拦截器并对请求进行登录认证和授权认证。如果不通过，则自动踢出请求并返回对应的`JSON`信息，从而达到无状态机制。
+
+```
+1、登录成功后将用户的信息生成的Token作为k存储到缓存里面。
+2、当该用户在次请求时，通过安全框架层层校验。
+3、当该用户这次请求token值还在生命周期内，则会通过重新SET的方式储存到缓存中，该键值对生命周期时间重新计算
+4、当该用户这次请求的token值已经过期，但该token对应的缓存信息存在，则表示该用户一直在操作只是token失效了，程序会重新生成token并将新的token放置到缓存中。
+5、当该用户这次请求的token值已经过期，并在缓存中不存在对应的信息，则直接拦截，判断为登录失效。
+6、当用户请求接口时遇到第四种情况时，会给Response的Header中设置token字段，该token映射的v为新的有效token。
+7、注：当前端检测到Response的Header中有token字段时，替换旧的token。
+```
 
 ### Session校验机制
 
-利用servlet容器提供的session制度进行用户信息储存和校验，在web项目开发，内置jsp等模板语言进行页面开发时使用的一种服务器有状态机制。
+利用`servlet`容器提供的`session`制度进行用户信息储存和校验。
 
 ### 内部协调
 
-框架内部提供接口，由调用者实现授权过程，不接管登录认证操作，只辅助生成密度较高的token字符串，专注于校验机制，所见即所得，这是一个轻量级的URL权限框架。
+框架内部提供接口，由调用者实现授权过程，不接管登录认证操作，只辅助生成密度较高的`token`字符串，专注于校验机制，所见即所得，这是一个轻量级的`URL`权限框架。
 
 ## @QmPass注解
 
@@ -80,11 +90,11 @@ public String hello() {
 > 上述标识该方法只会执行登录认证，而忽略授权认证。
 
 
-## QmTokenInfo(Token机制)
+## Token机制(QmTokenInfo)
 
 ### 描述
 
-> 该对象相当于用户主体，使用token校验机制时用于签发登录token、保存登录用户预留信息。
+> 该对象相当于用户主体，使用`token`校验机制时用于签发登录`token`、保存登录用户预留信息。
 
 ### 属性
 
@@ -100,8 +110,16 @@ public String hello() {
 
     > 用户信息，可用于储存用户相关信息，便于其他方法方便取出。(注意：勿将用户密码等重要信息储存在内)
 
+- [long]expireTime
 
-## QmSessionInfo(Session机制)
+    > 默认60 * 60，单位(秒) 用户首次登录时会生成一个有时效性的token，该字段决定token的有效期。
+
+- [long]tokenActiveTime
+
+    > 默认60 * 30，单位(秒) 用户进行请求时会自动在Redis中设置一个活跃对象，该字段决定活跃对象的有效期。
+
+
+## Session机制(QmSessionInfo)
 
 ### 描述
 
@@ -115,9 +133,13 @@ public String hello() {
 
 - [Integer] roleId
 
-  > 角色id，主要用于校验权限，在`myRealm`中回调便于进行一些权限授权处理。
+  > 角色`id`，主要用于校验权限，在`myRealm`中回调便于进行一些权限授权处理。
 
-## QmPermissions(权限对象)
+- [long]expireTime
+
+  > session有效时间 单位(秒)
+
+## 权限对象(QmPermissions)
 
 ### 描述
 
@@ -131,7 +153,7 @@ public String hello() {
   - 用户可以访问的`URL`模糊匹配路径(通俗为权限`List`)
 
 
-## 主体对象Qmbject
+## 主体接口(Qmbject)
 
 > 主体对象相当于一个当前用户，该对象提供了对用户的一些行为操作的接口。
 
@@ -140,15 +162,13 @@ public String hello() {
 > 接口
 
 ```java
-String login(QmTokenInfo qmTokenInfo,long expireTime);
+String login(QmTokenInfo qmTokenInfo);
 ```
 
 > 参数
 
 - `QmTokenInfo `
   - 该对象用于`token`签名对象。
-- `expireTime`
-  - `token` 有效时长(秒作单位)
 
 > 返回值
 
@@ -164,15 +184,13 @@ String login(QmTokenInfo qmTokenInfo,long expireTime);
 > 接口
 
 ```java
-void loginForSession(QmSessionInfo qmSessionInfo, final int expireTime);
+void loginForSession(QmSessionInfo qmSessionInfo);
 ```
 
 > 参数
 
 - `QmSessionInfo`
   - 该对象用于`session`用户主体对象。
-- `expireTime`
-  - `session`有效时长(秒作单位)
 
 > 说明
 
@@ -274,3 +292,24 @@ void setSessionInfo(QmSessionInfo qmSessionInfo);
 > 说明
 
 可更新用户的主体信息，当用户资料修改或者某些信息修改时可调用此接口修改用户主体信息，同时会更新到`session`容器中。
+
+
+
+### 校验token是否合法
+
+> 接口
+
+```java
+boolean verifyToken(HttpServletRequest request,
+                    HttpServletResponse response,
+                    boolean isPerssions);
+```
+
+> 参数
+
+- `request`
+  - `HttpServletRequest`
+- `response`
+  - `HttpServletResponse`
+- `isPerssions`
+  - 是否校验用户权限
