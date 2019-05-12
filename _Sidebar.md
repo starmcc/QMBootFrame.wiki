@@ -1,3 +1,7 @@
+# 文档更新时间
+
+> 2019年5月13日01:05
+
 ## 初步使用
 
 * [框架介绍](https://github.com/starmcc/QMBootFrame/wiki)
@@ -15,9 +19,12 @@
 
 ## 安全框架
 
-* [QmSecurity介绍](https://github.com/starmcc/QMBootFrame/wiki/QmSecurity)
-* [Token校验机制](https://github.com/starmcc/QMBootFrame/wiki/QmSecurityTokenPattern)
-* [Session校验机制](https://github.com/starmcc/QMBootFrame/wiki/QmSecuritySessionPattern)
+* [QmSecurity](https://github.com/starmcc/QMBootFrame/wiki/QmSecurity)
+* [配置说明](https://github.com/starmcc/QMBootFrame/wiki/QmSecurityConfig)
+* [注解说明](https://github.com/starmcc/QMBootFrame/wiki/QmSecurityNote)
+* [授权认证回调-Realm](https://github.com/starmcc/QMBootFrame/wiki/QmSecurityRealm)
+* [缓存容器接口](https://github.com/starmcc/QMBootFrame/wiki/QmSecurityCache)
+* [开始使用](https://github.com/starmcc/QMBootFrame/wiki/QmSecurityStart)
 
 ## 视图框架
 
