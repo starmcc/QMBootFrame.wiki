@@ -1,18 +1,133 @@
 # 数据持久层QmBase
 
-## 介绍
+## 描述
 
-> 数据持久层在框架中已经封装成为`QmBase`，开发时直接使用`QmBase`提供的方法进行数据操作。
->
-> 它是基于`Mybatis`进行的一系列封装，由框架内部实现了`QmBase`的接口。
+### 前言
 
-- 实现过程
+数据持久层在框架中已经封装成为`QmBase`，开发时直接使用`QmBase`提供的方法进行数据操作。
 
-> `Spring`中获取`SqlSessionFactory`，进而使用`Mybatis`的`SqlSession`传递命名空间和参数列表进行一系列的封装。
+它是基于`Mybatis`进行的一系列封装，由框架内部实现了`QmBase`的接口。
+
+### 特点
+
+- 自动SQL增删改查操作。
+- 高度自由的数据持久交互。
+- 完全开源
+
+### 实现过程
+
+`Spring`中获取`SqlSessionFactory`，进而使用`Mybatis`的`SqlSession`传递命名空间和参数列表进行一系列的封装。
+
+### 连接池
+
+目前已集成`Druid`、`dbcp2`两种连接池自由提供使用。
+
+### 半自动SQL
+
+在使用过程中，只需要对实体类进行一些必要的注解修饰，就可以利用实体类进行自动SQL增删改查，无需书写SQL完成业务数据库操作。也可以自行书写SQL完成复杂的业务数据库操作。
+
+## Druid阿里连接池
+
+> 框架中集成`Druid`连接池，该连接池是目前最好的连接池。
+
+### 访问数据分析后台
+
+#### **Step.1**
+
+> 创建`Druid`配置类
+
+```java
+package com.qm.code.druid;
+
+import com.alibaba.druid.support.http.StatViewServlet;
+import com.alibaba.druid.support.http.WebStatFilter;
+import com.qm.frame.basic.config.QmDataSourceFactory;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.boot.web.servlet.ServletRegistrationBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/**
+ * Copyright © 2019浅梦工作室. All rights reserved.
+ *
+ * @author 浅梦
+ * @date 2019/5/2 0:16
+ * @Description Druid servlet and filter setting config
+ */
+@Configuration
+public class DruidConfig {
+
+    /**
+     * 注册一个StatViewServlet，Druid依赖
+     *
+     * @return ServletRegistrationBean<StatViewServlet>
+     */
+    @Bean
+    public ServletRegistrationBean<StatViewServlet> setDruidStatViewServlet() {
+        return QmDataSourceFactory.getServletRegistrationBean();
+    }
+
+    /**
+     * 注册一个FilterRegistrationBean，Druid依赖
+     *
+     * @return FilterRegistrationBean<WebStatFilter>
+     */
+    @Bean
+    public FilterRegistrationBean<WebStatFilter> setDruidWebStatFilter() {
+        return QmDataSourceFactory.getFilterFilterRegistrationBean();
+    }
+
+
+}
+```
+
+#### **Step.2**
+
+> 配置`db.properties`，更加细致的配置请留意[【配置文件说明】](https://github.com/starmcc/QMBootFrame/wiki/QmSecurityConfig)
+
+```properties
+#※※※※※※※※※※※※※※※※※※ 数据源配置 ※※※※※※※※※※※※※※※※※※
+# 使用的连接池名称 druid / dbcp2
+type-name=druid
+# 驱动名
+driver-class-name=com.mysql.cj.jdbc.Driver
+# 连接地址
+url=jdbc:mysql://localhost:3306/test
+# 用户名
+username=root
+# 密码
+password=123
+```
+
+#### **Step.3**
+
+> 访问`localhost/druid`即可访问。
 
 
 
-## 使用方法
+## DBCP2连接池
+
+> 框架也可以选择`DBCP2`连接池，相对于`Druid`连接池而言，就简单多了。
+
+> 配置一下`db.properties`中的`type-name`节点为`dbcp2`即可。
+
+```properties
+#※※※※※※※※※※※※※※※※※※ 数据源配置 ※※※※※※※※※※※※※※※※※※
+# 使用的连接池名称 druid / dbcp2
+type-name=dbcp2
+# 驱动名
+driver-class-name=com.mysql.cj.jdbc.Driver
+# 连接地址
+url=jdbc:mysql://localhost:3306/test
+# 用户名
+username=root
+# 密码
+password=123
+```
+
+
+
+## 进入开发流程
 
 ### *Step.1*
 
@@ -70,7 +185,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
 > **这里说明namespace的约定规范**
 >
-> `Mybatis`自动扫描`Mapper`后，将该`Mapper`注册到`Spring`中。如果名字不进行规范，会有一些预料不到的错误发生，`spring`内管理的`bean`相互冲突是我们不想看到的。
+> `Mybatis`自动扫描`Mapper`后，将该`Mapper`注册到`Spring`中。
+>
+> 如果名字不进行规范，会有一些预料不到的错误发生，`spring`内管理的`bean`相互冲突是我们不想看到的。
 >
 > 如果不按照格式，则直接抛出异常。
 
@@ -203,62 +320,3 @@ public class User {
 * 属性(`except`)
 
   > 如果在实体类中需要排除某些字段识别，则给`except`设置为`true`即可。默认为`flase`。
-
-## Druid阿里连接池
-
-> 框架中集成`Druid`连接池，该连接池是目前最好的连接池。
-
-### 访问数据分析后台
-
-**step1 ：**
-
-> 创建`Druid`配置类
-
-```java
-package com.qm.code.druid;
-
-import com.alibaba.druid.support.http.StatViewServlet;
-import com.alibaba.druid.support.http.WebStatFilter;
-import com.qm.frame.basic.config.QmDataSourceFactory;
-import org.springframework.boot.web.servlet.FilterRegistrationBean;
-import org.springframework.boot.web.servlet.ServletRegistrationBean;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-
-/**
- * Copyright © 2019浅梦工作室. All rights reserved.
- *
- * @author 浅梦
- * @date 2019/5/2 0:16
- * @Description Druid servlet and filter setting config
- */
-@Configuration
-public class DruidConfig {
-
-    /**
-     * 注册一个StatViewServlet，Druid依赖
-     *
-     * @return ServletRegistrationBean<StatViewServlet>
-     */
-    @Bean
-    public ServletRegistrationBean<StatViewServlet> setDruidStatViewServlet() {
-        return QmDataSourceFactory.getServletRegistrationBean();
-    }
-
-    /**
-     * 注册一个FilterRegistrationBean，Druid依赖
-     *
-     * @return FilterRegistrationBean<WebStatFilter>
-     */
-    @Bean
-    public FilterRegistrationBean<WebStatFilter> setDruidWebStatFilter() {
-        return QmDataSourceFactory.getFilterFilterRegistrationBean();
-    }
-
-
-}
-```
-
-> 访问`localhost/druid`即可访问。
-
-> 相关参数则在全局`db.properties`中可以设置。详情可查看配置文件说明文档。
