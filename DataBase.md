@@ -215,7 +215,7 @@ public class UserServiceImpl implements UserService {
 
 ### *Step.3*
 
-> 实体类中使用框架提供的注解`@Table`、`@Id`，这些注解类似于`JPA`注解的使用
+> 实体类中使用框架提供的注解`@QmTable`、`@QmId`，这些注解类似于`JPA`注解的使用
 
 ```java
 @QmTable(name="qm_user")
@@ -256,15 +256,15 @@ public class User {
 }
 ```
 
-> 框架目前只提供3个注解，分别是`@QmTable`、`@QmId`，表名通过`QmTable`的`name`值进行获取，主键通过`QmId`进行获取。
+> 框架目前只提供3个注解，下面有详细的注解说明，自动SQL是通过实体类的注解进行SQL封装。
 
 ### *Step.4*
 
-编写控制器接口，访问测试成功获取数据。
+> 编写控制器接口，访问测试成功获取数据。
 
 
 
-## Qm数据层注解说明
+## 实体类注解说明
 
 > 目前支持的注解
 
