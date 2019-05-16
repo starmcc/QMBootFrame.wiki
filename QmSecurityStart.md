@@ -67,21 +67,22 @@ public class SecurityConfig implements WebMvcConfigurer {
 public class MyRealm implements QmSecurityRealm {
 
     @Override
-    public void noPassCallBack(HttpServletRequest request, HttpServletResponse response, int type) throws Exception {
-        response.getWriter().print("被安全认证拦截");
-    }
-
-    @Override
     public List<String> authorizationMatchingURI(QmUserInfo qmUserInfo) {
-        List<String> matchUri = new ArrayList<>();
         // 相关业务处理，并获取该用户的授权URI
-        return matchUri;
+        List<String> list = new ArrayList<>();
+        list.add("/**");
+        return list;
     }
 
     @Override
-    public QmUserInfo authorizationUserInfo(QmUserInfo qmUserInfo) {
+    public QmUserInfo authorizationUserInfo(QmUserInfo qmUserInfo, HttpServletRequest request, HttpServletResponse response) {
         // 对该用户进行认证处理，如果返回空，则表示拦截该用户。
         return qmUserInfo;
+    }
+
+    @Override
+    public void noPassCallBack(int type, HttpServletRequest request, HttpServletResponse response) throws Exception {
+        response.getWriter().print("安全检测不通过!");
     }
 }
 

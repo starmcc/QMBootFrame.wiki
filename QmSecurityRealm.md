@@ -10,6 +10,12 @@
 
 ### noPassCallBack
 
+```Java
+void noPassCallBack(int type, 
+                    HttpServletRequest request, 
+                    HttpServletResponse response) throws Exception;
+```
+
 当安全检测不通过时回调该接口，回调该接口最好的处理方式是处理相关业务并推送错误信息。
 
 该接口提供的参数为最常见的`request`、`response`。
@@ -37,7 +43,9 @@
 **注意：返回null表示本次检测不通过，框架自动进行拦截。**
 
 ```java
-QmUserInfo authorizationUserInfo(QmUserInfo qmUserInfo);
+QmUserInfo authorizationUserInfo(QmUserInfo qmUserInfo, 
+                                 HttpServletRequest request, 
+                                 HttpServletResponse response);
 ```
 
 
@@ -67,21 +75,20 @@ List<String> authorizationMatchingURI(QmUserInfo qmUserInfo);
 public class MyRealm implements QmSecurityRealm {
 
     @Override
-    public void noPassCallBack(HttpServletRequest request, HttpServletResponse response, int type) throws Exception {
-        response.getWriter().print("被安全认证拦截");
-    }
-
-    @Override
     public List<String> authorizationMatchingURI(QmUserInfo qmUserInfo) {
-        List<String> matchUri = new ArrayList<>();
-        // 相关业务处理，并获取该用户的授权URI
-        return matchUri;
+        List<String> list = new ArrayList<>();
+        list.add("/**");
+        return list;
     }
 
     @Override
-    public QmUserInfo authorizationUserInfo(QmUserInfo qmUserInfo) {
-        // 对该用户进行认证处理，如果返回空，则表示拦截该用户。
+    public QmUserInfo authorizationUserInfo(QmUserInfo qmUserInfo, HttpServletRequest request, HttpServletResponse response) {
         return qmUserInfo;
+    }
+
+    @Override
+    public void noPassCallBack(int type, HttpServletRequest request, HttpServletResponse response) throws Exception {
+        response.getWriter().print("安全检测不通过!");
     }
 }
 
