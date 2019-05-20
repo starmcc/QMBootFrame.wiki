@@ -16,7 +16,7 @@
 4、当该用户这次请求的token值已经过期，但该token对应的缓存信息存在，则表示该用户一直在操作只是token失效了，程序会重新签发token，更新用户信息。
 5、当该用户这次请求的token值已经过期，并在缓存中对应的用户信息失效，则直接拦截，判断为登录失效。
 6、当用户请求接口时遇到第四种情况时，会给Response的Header中设置token字段，该token映射的v为新的有效token。
-7、注：当前端检测到Response的Header中有token字段时需替换旧的token内容，该次签发只会存在于一次返回。
+7、注：当前端检测到Response的Header中有token字段时需替换旧的token内容，该次签发[60]秒后旧token将失效。
 ```
 
 ### 内部协调
