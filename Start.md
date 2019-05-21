@@ -25,8 +25,6 @@
 #※※※※※※※※※※※※Mybatis※※※※※※※※※※※※
 mybatis:
   type-aliases-package: com.qm.code.entity # 指定实体类包路径
-  mapper-locations:
-  - 'classpath*:**/*Mapper.xml' # 该行配置请勿修改
 ```
 
 > 注意：`mapper-locations`请勿修改，框架`QmBase`需依赖此扫描。

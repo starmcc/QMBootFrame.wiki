@@ -1,5 +1,5 @@
 
-#  QmSecurity安全框架(V0.9.7)
+#  QmSecurity安全框架(V0.9.84)
 
 ## 描述
 
@@ -33,29 +33,18 @@
 
 ### 属性
 
-- [String]identify
+|        属性        |  类型   | 描述                                                         |
+| :----------------: | :-----: | ------------------------------------------------------------ |
+|      identify      | String  | 用户唯一识别，框架以此作为主要依仗进行整体校验基础。请保证必须唯一。 |
+|        user        | Object  | 用户缓存对象，登录成功后可随时获取。                         |
+|      signTime      |  Date   | 签名时间，token签发时间。内部用于记录登录时间使用。          |
+|  loginExpireTime   |  long   | 用户登录后多久会失效，单位(秒)  如果为0，则表示永不失效。默认60 * 30 |
+|  tokenExpireTime   |  long   | token多久会失效，单位(秒)。如果为0，则表示永不失效。默认为60 * 10 |
+| matchUriExpireTime |  long   | URI缓存失效时间-影响权限刷新时间(秒)  默认60 *3              |
+|    singleSignOn    | boolean | 是否单点登录 默认false                                       |
+|    replaceLogin    | boolean | 是否为替换登录(禁止设置)                                     |
+|       token        | String  | 对应token(禁止设置)                                          |
 
-    > 用户唯一识别，框架以此作为主要依仗进行整体校验基础。请保证必须唯一。
-
-- [Object] user
-
-    > 用户缓存对象，登录成功后可随时获取。
-
-- [Date] signTime
-
-    > 签名时间，token签发时间。内部用于记录登录时间使用。
-
-- [long]loginExpireTime
-
-    > 用户登录后多久会失效，默认0，单位(秒)  如果为0，则表示永不失效。
-
-- [long]tokenExpireTime
-
-    > token多久会失效，默认为20，单位(秒)。如果为0，则表示永不失效。
-
-- [String]token
-
-    > 签发成功后，token会储存到本对象中。
 
 
 ## 主体接口(Qmbject)
@@ -72,13 +61,15 @@ String login(QmUserInfo qmUserInfo);
 
 > 参数
 
-- `QmTokenInfo `
-  - 该对象用于`token`签名对象。
+|    参数    |    类型    |            说明             |
+| :--------: | :--------: | :-------------------------: |
+| qmUserInfo | QmUserInfo | 该对象用于`token`签名对象。 |
 
 > 返回值
 
-- `String `
-  - 返回一个`token`字符串，该字符串经过`AES`双签加密。
+|  类型  |                        说明                        |
+| :----: | :------------------------------------------------: |
+| String | 返回一个`token`字符串，该字符串经过`AES`双签加密。 |
 
 > 说明
 
@@ -94,13 +85,15 @@ List<String> extractMatchingURI(boolean isNew);
 
 > 参数
 
-- `isNew`
-  - 是否一定获取最新信息。
+| 参数  |  类型   |          说明          |
+| :---: | :-----: | :--------------------: |
+| isNew | boolean | 是否一定获取最新信息。 |
 
 > 返回值
 
-- `List<String>`
-  - URI权限集合
+|     类型     |         说明          |
+| :----------: | :-------------------: |
+| List<String> | 返回一个`URI`权限集合 |
 
 > 说明
 
@@ -120,12 +113,25 @@ QmUserInfo getUserInfo();
 
 > 返回值
 
-- `QmUserInfo`
+|    类型    |                说明                |
+| :--------: | :--------------------------------: |
+| QmUserInfo | 返回一个当前`QmUserInfo`用户对象。 |
 
 > 说明
 
 当头部带有`token`的字符串被校验成功并授权进入接口后，可以调用此接口获取当前用户的具体信息，这些信息都是在登录时保存的签名信息。
 
+>  重载
+
+```java
+QmUserInfo getUserInfo(QmUserInfo qmUserInfo);
+```
+
+> 参数
+
+|    参数    |    类型    |   说明   |
+| :--------: | :--------: | :------: |
+| qmUserInfo | QmUserInfo | 用户对象 |
 
 
 ### 更新当前登录用户对象
@@ -138,7 +144,9 @@ void setUserInfo(QmUserInfo qmUserInfo);
 
 > 参数
 
-- `qmUserInfo`
+|    参数    |    类型    |   说明   |
+| :--------: | :--------: | :------: |
+| qmUserInfo | QmUserInfo | 用户对象 |
 
 > 说明
 
@@ -156,8 +164,9 @@ boolean logout(String identify);
 
 > 参数
 
-- `identify`
-  - 用户唯一识别`id`
+|   参数   |  类型  |       说明       |
+| :------: | :----: | :--------------: |
+| identify | String | 用户唯一识别`id` |
 
 > 说明
 

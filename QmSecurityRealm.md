@@ -29,9 +29,10 @@ void noPassCallBack(int type,
 |   1    |  检测不到token拒绝访问  |
 |   2    | 非法token,token提取失败 |
 |   3    |     用户登录已过期      |
-|   4    |    重新签发Token异常    |
-|   5    |     realm返回空对象     |
-|   6    |    权限不足,拒绝访问    |
+|   4    |   用户在其他地方登录    |
+|   5    |     用户token已过期     |
+|   6    |     realm返回空对象     |
+|   7    |    权限不足,拒绝访问    |
 
 
 

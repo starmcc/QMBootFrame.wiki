@@ -8,14 +8,13 @@
 - MySQL
 - SpringBoot2.1.0
 - Redis
-- Ehcache
 - Tomcat8.5
 
 ### 封装摘要
 
 - Mybatis数据持久层
 
-  > 数据持久层统一使用`QmBase`进行数据层开发。独立Mapper文件，无需创建Dao文件。
+  > 数据持久层统一使用`QmBase`进行数据层开发。独立`Mapper`文件，无需创建`Dao`文件。
 
 - Druid数据库连接池。
 
@@ -23,29 +22,28 @@
 
 - DBCP2数据库连接池。
 
-  > 小项目的常青树。
+  > 小项目的常青树连接池。
 
 - QmSercurity权限管理器
 
-  > 实现登录、注销、权限注解拦截、使用`JWT`提供的`Token`技术。
-  > 并对`token`进行AES循环加密。
-  > 详情请见QmSercurity说明文档
-
+  > 实现登录、注销、权限注解拦截、使用`AES`提供的`Token`技术。
+  > 详情请见`QmSercurity`说明文档
+  
 - Redis缓存工具类
 
   > 直接调用`QmRedisUtil`即可实现`key`、`value`的存储
   >
-  > 依赖Spring管理的静态工具类
+  > 依赖`Spring`管理的静态工具类
 
 - Ehcache全局缓存依赖
 
   > 在方法上直接调用`@Cacheable`注解可直接缓存该方法的返回值。
   >
-  > 请了解Ehcache的官方注解说明文档。
+  > 请了解`Ehcache`的官方注解说明文档。
 
 - 全局Error错误返回JSON信息
 
-  > 在服务器发生任何错误都将返回规范化JSON格式的字符串。
+  > 在服务器发生任何错误都将返回规范化`JSON`格式的字符串。
 
 - 贯彻使用RestFul风格
 
@@ -53,7 +51,7 @@
 
 - 重写RequestBody实现AES双向对称加密数据技术
 
-  > 在请求时拦截，获取`body`参数并对其进行解密格式化，把格式化后的body原路放置。
+  > 在请求时拦截，获取`body`参数并对其进行解密格式化，把格式化后的`body`原路放置。
 
 - RequestBody自定义注解@QmBody
 
@@ -97,11 +95,8 @@
 
     - qmsecurity
 
-      > 权限管理器
+      > 用户安全框架
 
-    - redis
-
-      > Redis缓存工具
 
 
 ## 关于作者
