@@ -2,13 +2,11 @@
 
 > 2019年5月21日14:44
 
-> 2019年5月21日14:44:05
-
 # 初步使用
 
-* [框架介绍](https://github.com/starmcc/QMBootFrame/wiki)
-* [快速入门](https://github.com/starmcc/QMBootFrame/wiki/Start)
-* [配置文件](https://github.com/starmcc/QMBootFrame/wiki/Config)
+## [框架介绍](https://github.com/starmcc/QMBootFrame/wiki)
+## [快速入门](https://github.com/starmcc/QMBootFrame/wiki/Start)
+## [配置文件](https://github.com/starmcc/QMBootFrame/wiki/Config)
 
 # 底层封装
 
