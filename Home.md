@@ -28,18 +28,12 @@
 
   > 实现登录、注销、权限注解拦截、使用`AES`提供的`Token`技术。
   > 详情请见`QmSercurity`说明文档
-  
+
 - Redis缓存工具类
 
   > 直接调用`QmRedisUtil`即可实现`key`、`value`的存储
   >
   > 依赖`Spring`管理的静态工具类
-
-- Ehcache全局缓存依赖
-
-  > 在方法上直接调用`@Cacheable`注解可直接缓存该方法的返回值。
-  >
-  > 请了解`Ehcache`的官方注解说明文档。
 
 - 全局Error错误返回JSON信息
 

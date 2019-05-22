@@ -1,8 +1,19 @@
-# 项目配置文件
+# 项目配置文件 V0.9.9
 
-## V0.9.0 配置文件
+## 配置文件目录
 
-> YML配置文件
+* application.yml - 主配置文件
+* config.properties - 自定义配置文件
+* db.properties - 数据源配置文件
+* logback-spring.xml - 框架日志配置文件
+* qm-frame.properties - 框架骨干配置文件
+* verify.properties - 验证工具配置文件
+
+
+
+## Spring主配置文件
+
+> **`application.yml`**
 
 `springboot`配置文件，用于配置`spring`基础配置，一些配置在注释中已描述的不允许更改的地方请勿更改！
 
@@ -24,13 +35,6 @@ spring:
   resources: 
     #不要为我们工程中的资源文件建立映射
     add-mappings: false
-  #※※※Ehcache缓存配置※※※
-  cache: 
-    #配置ehcache缓存名
-    type: 'ehcache'
-    ehcache: 
-      #指定ehcache配置文件路径
-      config: 'classpath:ehcache.xml'
   #配置thymeleaf 官方推荐模板引擎
   thymeleaf:
     prefix: 'classpath:/views/'
@@ -86,7 +90,9 @@ logging:
 
 
 
-> db.properties配置文件
+## 数据源配置文件
+
+> **`db.properties`**
 
 **注意：** 以下的`dbcp2`和`druid`节点的相关配置为框架默认配置，也就是说，即使不配置的情况下，框架也会默认采用下面的配置。
 
@@ -154,9 +160,9 @@ druid.inMatchURL=/druid/*
 
 
 
-> qm-frame.properties配置文件
+## 框架骨干配置文件
 
-该配置文件是框架主要配置文件
+> **`qm-frame.properties`**
 
 ```properties
 #※※※※※※※※※AES加密设置※※※※※※※※※
@@ -193,29 +199,225 @@ controller.aop.extend.class=
 
 
 
-> 校验正则配置文件
+## 验证工具配置文件
 
-该配置文件主要运用于`QmVerifyUtil`工具类
+> **`verify.properties`**
+
+该配置文件主要运用于`QmVerifyUtil`工具类，校验正则的设置。
 
 ```properties
 # ※※※※※※※※※※※※※※※※※※校验正则配置文件※※※※※※※※※※※※※※※※※※
 # 验证用户名 限制条件：首字符为英文字母,账号长度为5~20位,且不能出现特殊字符
 username=^[A-Za-z][a-zA-Z0-9]{4,19}$
+username.errorMsg=用户名格式错误,首字符为英文字母,账号长度为5~20位,且不能出现特殊字符
 # 正则表达式：验证密码 限制条件：长度为6~20位
 password=^\\w{6,20}$
+password.errorMsg=密码长度必须为6~20位
 # 正则表达式：验证手机号
 mobile=^((17[0-9])|(14[0-9])|(13[0-9])|(15[^4,\\D])|(18[0,5-9]))\\d{8}$
+mobile.errorMsg=手机号格式错误
 # 验证邮箱
 email=^([a-z0-9A-Z]+[-|\\.]?)+[a-z0-9A-Z]@([a-z0-9A-Z]+(-[a-z0-9A-Z]+)?\\.)+[a-zA-Z]{2,}$
+email.errorMsg=邮箱格式错误
 # 验证汉字 3 ~ 10个汉字
 chinese=^[\u4e00-\u9fa5]{3,10}$
-# 验证角色名称 由汉字/字符组成，长度为3~10。
-roleName=^[a-zA-Z\u4e00-\u9fa5]{3,10}$
+chinese.errorMsg=验证汉字失败
 # 验证身份证
 cardId=(^\\d{18}$)|(^\\d{15}$)
+cardId.errorMsg=身份证格式错误
 # 验证URL
 url=http(s)?://([\\w-]+\\.)+[\\w-]+(/[\\w- ./?%&=]*)?
+url.errorMsg=URL格式错误
 # 验证IP地址
 ip=(25[0-5]|2[0-4]\\d|[0-1]\\d{2}|[1-9]?\\d)
+ip.errorMsg=IP格式错误
 ```
 
+
+
+## 框架日志配置文件
+
+> **`logback-spring`**
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 从高到地低 OFF 、 FATAL 、 ERROR 、 WARN 、 INFO 、 DEBUG 、 TRACE 、 ALL -->
+<!-- 日志输出规则  根据当前ROOT 级别，日志输出时，级别高于root默认的级别时  会输出 -->
+<!-- 以下  每个配置的 filter 是过滤掉输出文件里面，会出现高级别文件，依然出现低级别的日志信息，通过filter 过滤只记录本级别的日志-->
+
+
+<!-- 属性描述 scan：性设置为true时，配置文件如果发生改变，将会被重新加载，默认值为true scanPeriod:设置监测配置文件是否有修改的时间间隔，如果没有给出时间单位，默认单位是毫秒。当scan为true时，此属性生效。默认的时间间隔为1分钟。
+debug:当此属性设置为true时，将打印出logback内部日志信息，实时查看logback运行状态。默认值为false。 -->
+<configuration scan="true" scanPeriod="60 seconds" debug="false">
+    <!-- 定义日志文件 输入位置 -->
+    <property name="log_dir" value="/logs/"/>
+    <!-- 日志最大的历史 30天 -->
+    <property name="maxHistory" value="30"/>
+    <!-- 无颜色格式 -->
+    <!--<property name="CONSOLE_LOG_PATTERN" value="QM控制台 > %-5level| %d{yyMMdd HHmmss} | %msg | %logger | %thread%n"/>-->
+    <!-- 有颜色格式 -->
+    <property name="CONSOLE_LOG_PATTERN"
+              value="QM控制台 > %highlight(%-5level)| %d{yyMMdd HHmmss} | %msg | %boldGreen(%logger) | %boldYellow(%thread) %n"/>
+    <!-- 注意：生产环境务必使用没有颜色的日志,不然会增加服务器的压力,造成未知的后果自己负责 -->
+    <!-- ConsoleAppender 控制台输出日志 -->
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <!-- 对日志进行格式化 -->
+        <encoder>
+            <pattern>${CONSOLE_LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+    <!-- ERROR级别日志 -->
+    <!-- 滚动记录文件，先将日志记录到指定文件，当符合某个条件时，将日志记录到其他文件 RollingFileAppender-->
+    <appender name="ERROR" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!-- 过滤器，只记录WARN级别的日志 -->
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">
+            <level>ERROR</level>
+            <onMatch>ACCEPT</onMatch>
+            <onMismatch>DENY</onMismatch>
+        </filter>
+        <!-- 最常用的滚动策略，它根据时间来制定滚动策略.既负责滚动也负责出发滚动 -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!--日志输出位置  可相对、和绝对路径 -->
+            <fileNamePattern>${log_dir}/%d{yyyy-MM-dd}/error-log.log</fileNamePattern>
+            <!-- 可选节点，控制保留的归档文件的最大数量，超出数量就删除旧文件假设设置每个月滚动，且<maxHistory>是6，
+            则只保存最近6个月的文件，删除之前的旧文件。注意，删除旧文件是，那些为了归档而创建的目录也会被删除-->
+            <maxHistory>${maxHistory}</maxHistory>
+        </rollingPolicy>
+
+        <!-- 按照固定窗口模式生成日志文件，当文件大于20MB时，生成新的日志文件。窗口大小是1到3，当保存了3个归档文件后，将覆盖最早的日志。
+        <rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
+        <fileNamePattern>${log_dir}/%d{yyyy-MM-dd}/.log.zip</fileNamePattern>
+        <minIndex>1</minIndex>
+        <maxIndex>3</maxIndex>
+        </rollingPolicy>   -->
+        <!-- 查看当前活动文件的大小，如果超过指定大小会告知RollingFileAppender 触发当前活动文件滚动
+        <triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">
+        <maxFileSize>5MB</maxFileSize>
+        </triggeringPolicy>   -->
+
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+
+    <!-- WARN级别日志 appender -->
+    <appender name="WARN" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!-- 过滤器，只记录WARN级别的日志 -->
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">
+            <level>WARN</level>
+            <onMatch>ACCEPT</onMatch>
+            <onMismatch>DENY</onMismatch>
+        </filter>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- 按天回滚 daily -->
+            <fileNamePattern>${log_dir}/%d{yyyy-MM-dd}/warn-log.log
+            </fileNamePattern>
+            <!-- 日志最大的历史 60天 -->
+            <maxHistory>${maxHistory}</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+
+    <!-- INFO级别日志 appender -->
+    <appender name="INFO" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!-- 过滤器，只记录INFO级别的日志 -->
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">
+            <level>INFO</level>
+            <onMatch>ACCEPT</onMatch>
+            <onMismatch>DENY</onMismatch>
+        </filter>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- 按天回滚 daily -->
+            <fileNamePattern>${log_dir}/%d{yyyy-MM-dd}/info-log.log
+            </fileNamePattern>
+            <!-- 日志最大的历史 60天 -->
+            <maxHistory>${maxHistory}</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+
+    <!-- DEBUG级别日志 appender -->
+    <appender name="DEBUG" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!-- 过滤器，只记录DEBUG级别的日志 -->
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">
+            <level>DEBUG</level>
+            <onMatch>ACCEPT</onMatch>
+            <onMismatch>DENY</onMismatch>
+        </filter>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- 按天回滚 daily -->
+            <fileNamePattern>${log_dir}/%d{yyyy-MM-dd}/debug-log.log
+            </fileNamePattern>
+            <!-- 日志最大的历史 60天 -->
+            <maxHistory>${maxHistory}</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+
+    <!-- TRACE级别日志 appender -->
+    <appender name="TRACE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!-- 过滤器，只记录ERROR级别的日志 -->
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">
+            <level>TRACE</level>
+            <onMatch>ACCEPT</onMatch>
+            <onMismatch>DENY</onMismatch>
+        </filter>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- 按天回滚 daily -->
+            <fileNamePattern>${log_dir}/%d{yyyy-MM-dd}/trace-log.log
+            </fileNamePattern>
+            <!-- 日志最大的历史 60天 -->
+            <maxHistory>${maxHistory}</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <logger name="java.sql.PreparedStatement" value="DEBUG" />
+    <logger name="java.sql.Connection" value="DEBUG" />
+    <logger name="java.sql.Statement" value="DEBUG" />
+    <logger name="com.ibatis" value="DEBUG" />
+    <logger name="com.ibatis.common.jdbc.SimpleDataSource" value="DEBUG" />
+    <logger name="com.ibatis.common.jdbc.ScriptRunner" level="DEBUG"/>
+    <logger name="com.ibatis.sqlmap.engine.impl.SqlMapClientDelegate" value="DEBUG" />
+    <logger name="com.alibaba.druid.pool.DruidDataSource" value="DEBUG" />
+
+
+    <!-- root级别   DEBUG -->
+    <root level="INFO">
+        <!-- 控制台输出 -->
+        <appender-ref ref="STDOUT"/>
+        <!-- 文件输出 -->
+        <appender-ref ref="ERROR"/>
+        <appender-ref ref="WARN"/>
+        <appender-ref ref="INFO"/>
+        <appender-ref ref="DEBUG"/>
+        <appender-ref ref="TRACE"/>
+    </root>
+</configuration>
+```
+
+
+
+## 自定义配置文件
+
+> **`config.properties`**
+
+调用`PropertiesUtil`工具类默认读取该配置文件，建议所有自定义的配置都放进该配置文件中。
+
+```properties
+#自定义配置文件
+xxx.xxx=xxx
+```

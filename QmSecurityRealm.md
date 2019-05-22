@@ -28,11 +28,8 @@ void noPassCallBack(int type,
 | :----: | :---------------------: |
 |   1    |  检测不到token拒绝访问  |
 |   2    | 非法token,token提取失败 |
-|   3    |     用户登录已过期      |
-|   4    |   用户在其他地方登录    |
-|   5    |     用户token已过期     |
-|   6    |     realm返回空对象     |
-|   7    |    权限不足,拒绝访问    |
+|   3    |      授权验证拦截       |
+|   4    |    权限不足,拒绝访问    |
 
 
 
@@ -40,7 +37,6 @@ void noPassCallBack(int type,
 
 提供给调度者的检测用户是否合法的接口
 当用户每次请求时进入安全监测时会调用该接口。
-每调用一次将会把该用户对象刷新到缓存中。
 **注意：返回null表示本次检测不通过，框架自动进行拦截。**
 
 ```java
@@ -53,9 +49,7 @@ QmUserInfo authorizationUserInfo(QmUserInfo qmUserInfo,
 
 ### authorizationMatchingURI
 
-提供给调度者的授权接口。
-该接口只有当系统缓存中没有该用户URI信息才会进行调用。
-每调用一次将会把相关该用户URI放置到缓存中。
+提供给调度者的授权URI接口。
 
 ```java
 List<String> authorizationMatchingURI(QmUserInfo qmUserInfo);

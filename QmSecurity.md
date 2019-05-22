@@ -1,22 +1,19 @@
 
-#  QmSecurity安全框架(V0.9.84)
+#  QmSecurity安全框架(V0.9.9)
 
 ## 描述
 
 > `QmSecurity`是利用拦截器进行一系列安全校验的权限框架。
->
-> 现在的安全框架与`QmBootFrame`毫无干系，这是一个独立的安全框架！
 
 利用`AES`进行`token`多重加密生成，使用`md5`对`token`进行签名，建立自身拦截器并对请求进行登录认证和授权认证。如果不通过，则自动踢出请求并返回对应的`JSON`信息。
 
 ```
-1、登录成功后将用户的唯一id作为k存储到缓存里面并把用户对象缓存到v中。
+1、登录成功后生成token返回。
 2、当该用户在次请求时，通过安全框架层层校验。
-3、当该用户这次请求token对应用户信息还在缓存内，则会通过重新PUT的方式储存到缓存中，刷新失效时间。
-4、当该用户这次请求的token值已经过期，但该token对应的缓存信息存在，则表示该用户一直在操作只是token失效了，程序会重新签发token，更新用户信息。
-5、当该用户这次请求的token值已经过期，并在缓存中对应的用户信息失效，则直接拦截，判断为登录失效。
-6、当用户请求接口时遇到第四种情况时，会给Response的Header中设置token字段，该token映射的v为新的有效token。
-7、注：当前端检测到Response的Header中有token字段时需替换旧的token内容，该次签发[60]秒后旧token将失效。
+3、当该用户这次请求的token值已经过期，程序会重新签发token。
+4、当该用户这次请求的token值已经过期，authorizationUserInfo返回null，则直接拦截。
+5、当用户请求接口时遇到第3种情况时，会给Response的Header中设置token字段，该token映射的v为新的有效token。
+6、注：当前端检测到Response的Header中有token字段时需替换旧的token内容。
 ```
 
 ### 内部协调
@@ -33,17 +30,12 @@
 
 ### 属性
 
-|        属性        |  类型   | 描述                                                         |
-| :----------------: | :-----: | ------------------------------------------------------------ |
-|      identify      | String  | 用户唯一识别，框架以此作为主要依仗进行整体校验基础。请保证必须唯一。 |
-|        user        | Object  | 用户缓存对象，登录成功后可随时获取。                         |
-|      signTime      |  Date   | 签名时间，token签发时间。内部用于记录登录时间使用。          |
-|  loginExpireTime   |  long   | 用户登录后多久会失效，单位(秒)  如果为0，则表示永不失效。默认60 * 30 |
-|  tokenExpireTime   |  long   | token多久会失效，单位(秒)。如果为0，则表示永不失效。默认为60 * 10 |
-| matchUriExpireTime |  long   | URI缓存失效时间-影响权限刷新时间(秒)  默认60 *3              |
-|    singleSignOn    | boolean | 是否单点登录 默认false                                       |
-|    replaceLogin    | boolean | 是否为替换登录(禁止设置)                                     |
-|       token        | String  | 对应token(禁止设置)                                          |
+|      属性       |  类型  | 描述                                                         |
+| :-------------: | :----: | ------------------------------------------------------------ |
+|    identify     | String | 用户唯一识别，框架以此作为主要依仗进行整体校验基础。请保证必须唯一。 |
+|      user       | String | 用户缓存对象，登录成功后可随时获取。                         |
+|    signTime     |  Date  | 签名时间，token签发时间。内部用于记录登录时间使用。          |
+| tokenExpireTime |  long  | token多久会失效，单位(秒)。如果为0，则表示永不失效。默认为60 * 30 |
 
 
 
@@ -80,14 +72,8 @@ String login(QmUserInfo qmUserInfo);
 > 方法
 
 ```java
-List<String> extractMatchingURI(boolean isNew);
+List<String> extractMatchingURI();
 ```
-
-> 参数
-
-| 参数  |  类型   |          说明          |
-| :---: | :-----: | :--------------------: |
-| isNew | boolean | 是否一定获取最新信息。 |
 
 > 返回值
 
@@ -97,9 +83,7 @@ List<String> extractMatchingURI(boolean isNew);
 
 > 说明
 
-该接口提供给调用者当在需要更新当前用户URI权限集合时，可以直接调用此接口进行更新，默认调用自定义`realm`中的`authorizationMatchingURI`来进行获取，这是建立在`isNew`为`true`的前提下。
-
-如果`isNew`为`false`，则默认从缓存中获取当前用户URI权限集合，如果缓存中没有，才会去调用自定义`realm`中的`authorizationMatchingURI`来进行获取。
+动态获取当前用户角色权限
 
 
 
@@ -119,55 +103,4 @@ QmUserInfo getUserInfo();
 
 > 说明
 
-当头部带有`token`的字符串被校验成功并授权进入接口后，可以调用此接口获取当前用户的具体信息，这些信息都是在登录时保存的签名信息。
-
->  重载
-
-```java
-QmUserInfo getUserInfo(QmUserInfo qmUserInfo);
-```
-
-> 参数
-
-|    参数    |    类型    |   说明   |
-| :--------: | :--------: | :------: |
-| qmUserInfo | QmUserInfo | 用户对象 |
-
-
-### 更新当前登录用户对象
-
-> 方法
-
-```java
-void setUserInfo(QmUserInfo qmUserInfo);
-```
-
-> 参数
-
-|    参数    |    类型    |   说明   |
-| :--------: | :--------: | :------: |
-| qmUserInfo | QmUserInfo | 用户对象 |
-
-> 说明
-
-调用此方法可动态设置当前登录对象，并实时放置到缓存中。
-
-
-
-### 注销用户
-
-> 方法
-
-```java
-boolean logout(String identify);
-```
-
-> 参数
-
-|   参数   |  类型  |       说明       |
-| :------: | :----: | :--------------: |
-| identify | String | 用户唯一识别`id` |
-
-> 说明
-
-调用此方法可注销用户登录状态。对应缓存中的对象删除。
+当头部带有`token`的字符串被校验成功并授权进入接口后，可以调用此接口获取当前用户的具体信息。
