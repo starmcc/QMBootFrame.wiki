@@ -1,5 +1,23 @@
 # 更新日志
 
+## V1.0.0 - Last Version
+
+> 2019年6月2日15:27
+
+1. 从现在开始，整合`qm-framework`、`qm-data`、`qm-security`版本将停止更新。
+
+2. 在之后会直接添加Maven依赖来进行框架更新。
+
+   > 请留意[Qm Framework](https://github.com/starmcc/qm-framework)、[Qm Data](https://github.com/starmcc/qm-data)、[Qm Security](https://github.com/starmcc/qm-security)
+
+3. 从2018年8月份开始，由于本人技术有限，一直更新到2019年6月2日，前前后后修补各种bug，到1.0.0版本修正所有已知bug，如果后续需要，可单独联系本人提供技术支撑。
+
+4. 删除dbcp2数据源的支持。
+
+5. think you use it
+
+
+
 ## V0.9.9
 
 > 2019年5月23日01:49

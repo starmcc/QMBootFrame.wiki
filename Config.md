@@ -1,4 +1,4 @@
-# 项目配置文件 V0.9.9
+# 项目配置文件 V1.0.0
 
 ## 配置文件目录
 
@@ -98,8 +98,6 @@ logging:
 
 ```properties
 #※※※※※※※※※※※※※※※※※※ 数据源配置 ※※※※※※※※※※※※※※※※※※
-# 使用的连接池名称 druid / dbcp2
-type-name=druid
 # 驱动名
 driver-class-name=com.mysql.cj.jdbc.Driver
 # 连接地址
@@ -108,14 +106,6 @@ url=jdbc:mysql://localhost:3306/test
 username=root
 # 密码
 password=123
-
-#※※※※※※※※※※※※※※※※※※ DBCP2连接池配置 ※※※※※※※※※※※※※※※※※※
-dbcp2.max-wait-millis= 10000
-dbcp2.min-idle= 5
-dbcp2.initial-size= 5
-dbcp2.validation-query= SELECT 1 FROM DUAL
-dbcp2.connection-properties= characterencoding=utf8
-
 
 #※※※※※※※※※※※※※※※※※※ DRUID连接池配置 ※※※※※※※※※※※※※※※※※※
 # 下面为连接池的补充设置，应用到上面所有数据源中
@@ -181,10 +171,7 @@ body.request.key=value
 body.response.key=value
 #返回数据时，默认message的语言 EN/CN
 body.response.message.lang=CN
-#特殊请求不进行解析(包括版本控制和解析json等)
-#该配置主要排除第三方API调用接口时特殊请求而框架自动解析json的问题
-#适用于动态配置，例：/user/**
-request.special.uri-[0]=
+
 #※※※※※※※※※版本控制※※※※※※※※※
 #是否开启版本控制(ture时,每个请求需在header带上version参数,参数值version)
 version.start=false
@@ -195,6 +182,12 @@ version.allows-[0]:1.0.1
 version.allows-[1]:1.0.2
 #※※※※※※※※※日志记录※※※※※※※※※
 controller.aop.extend.class=
+
+#※※※※※※※※※特殊请求过滤※※※※※※※※※
+#特殊请求不进行解析(包括版本控制和解析json等)
+#该配置主要排除第三方API调用接口时特殊请求而框架自动解析json的问题
+#适用于动态配置，例：/user/**
+request.special.uri-[0]=
 ```
 
 
